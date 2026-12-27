@@ -72,6 +72,16 @@ export const QUINOLONES = [
     quote: '750 mg every 24 hours 750 mg every 48 hours 750 mg initial dose, then 500 mg every 48 hours 750 mg initial dose, then 500 mg every 48 hours 500 mg every 24 hours 500 mg initial dose, then 250 mg every 24 hours 500 mg initial dose, then 250 mg every 48 hours 500 mg initial dose, then 250 mg every 48 hours 250 mg every 24 hours No dosage adjustment required 250 mg every 48 hours. If treating uncomplicated UTI, then no dosage adjustment is required',
   },
   {
+    id: 'moxifloxacin', name: 'Moxifloxacin (uống, tĩnh mạch)', aliases: ['Avelox'], metric: 'crcl',
+    regimens: [{
+      ...reg('std', 'Mọi chỉ định trên nhãn', [at(0, 'usual', '400 mg mỗi 24 giờ')]),
+      hd: at(0, 'usual', '400 mg mỗi 24 giờ (không cần chỉnh)'), pd: at(0, 'usual', '400 mg mỗi 24 giờ (không cần chỉnh, nhãn nêu CAPD)'),
+    }],
+    note: 'Nhãn không có chỉ định NKTN: chỉ khoảng 20% liều thải nguyên dạng qua nước tiểu. Thuốc kéo dài khoảng QT. Dạng tĩnh mạch truyền trong 60 phút.',
+    source: label('Mylan Institutional', 'c6fa4129-2f92-4179-ac5d-bb7b4a538789', 'mục 2.1 và 8.6', '16/03/2026'),
+    quote: 'No dosage adjustment is necessary in patients with renal impairment, including those patients requiring hemodialysis (HD) or continuous ambulatory peritoneal dialysis (CAPD)',
+  },
+  {
     id: 'ofloxacin', name: 'Ofloxacin (uống)', aliases: ['Oflocet', 'Floxin'], metric: 'crcl',
     regimens: [
       reg('d200', '200 mg: viêm bàng quang, NKTN phức tạp', ofloxacin(200, 100)),

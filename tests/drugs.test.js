@@ -13,10 +13,10 @@ const readCases = file => readFileSync(new URL(file, import.meta.url), 'utf8').t
   return rest.map(c => [d, r, c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]);
 });
 
-test('FDA labels: 100 drugs, 50 antibacterials, unique ids, complete sources', () => {
-  assert.equal(FDA.length, 100);
-  assert.equal(new Set(FDA.map(d => d.id)).size, 100);
-  assert.equal(GROUPS.slice(0, 8).flatMap(g => g.drugs).filter(d => d.guides[0].key === 'fda').length, 50);
+test('FDA labels: 101 drugs, 51 antibacterials, unique ids, complete sources', () => {
+  assert.equal(FDA.length, 101);
+  assert.equal(new Set(FDA.map(d => d.id)).size, 101);
+  assert.equal(GROUPS.slice(0, 8).flatMap(g => g.drugs).filter(d => d.guides[0].key === 'fda').length, 51);
   for (const d of FDA) {
     assert.ok(['crcl', 'egfr', 'egfrBsa', 'crclActual', 'crclIdeal', 'crclIbw25', 'crclBsa'].includes(d.metric), d.id);
     assert.match(d.source.url, /setid=[0-9a-f-]{36}$/, d.id);
@@ -94,10 +94,10 @@ test('contraindicated and missing-data tiers are never shown as a dose', () => {
 });
 
 /* ---------- Nguồn Nebraska Medicine ---------- */
-test('Nebraska Medicine: 137 entries, 187 drugs in all, valid tiers', () => {
+test('Nebraska Medicine: 137 entries, 188 drugs in all, valid tiers', () => {
   assert.equal(NM.length, 137);
-  assert.equal(DRUGS.length, 187);
-  assert.equal(new Set(DRUGS.map(d => d.id)).size, 187);
+  assert.equal(DRUGS.length, 188);
+  assert.equal(new Set(DRUGS.map(d => d.id)).size, 188);
   assert.equal(DRUGS.filter(d => d.guides.length === 2).length, 50);
   for (const d of NM) {
     assert.ok(['crclNm', 'crclKg'].includes(d.metric), d.id);

@@ -189,14 +189,14 @@ function sourceLine({ key, source }) {
 // Nhãn FDA hạn chế thuốc trong khi Nebraska Medicine vẫn cho liều (thuốc không có bảng liều riêng theo nhãn FDA).
 const limitLine = ({ what, title, date, url }) => ['Nhãn FDA ', what, '. ', el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, `Nhãn ${title}, bản ${date}`), '.'];
 
-// Liều khi lọc máu, chỉ có ở nguồn Nebraska Medicine.
-function dialysisDoses(regimen, kg, type) {
+// Liều khi lọc máu: nguồn Nebraska Medicine, và nhãn FDA khi nhãn có nêu.
+function dialysisDoses(regimen, kg, type, source) {
   if (!regimen.hd && !regimen.pd) return [el('p', { class: 'alert stop' }, 'Tài liệu không nêu liều khi lọc máu cho lựa chọn này. Hội chẩn dược lâm sàng.')];
   return [...Object.entries(DIALYSIS).flatMap(([k, name]) => [
     el('p', { class: 'dose-kind reduce' }, name),
     el('p', { class: `dose dialysis ${regimen[k]?.kind ?? ''}` }, regimen[k]?.dose ?? 'Tài liệu không nêu'),
     regimen[k] ? amountLine(regimen[k], kg, type) : null,
-  ]), el('p', { class: 'note' }, 'Lọc máu liên tục (CRRT) có hướng dẫn riêng, không nằm trong ứng dụng.')].filter(Boolean);
+  ]), el('p', { class: 'note' }, source === 'nm' ? 'Lọc máu liên tục (CRRT) có hướng dẫn riêng, không nằm trong ứng dụng.' : 'Nhãn không nêu liều khi lọc máu liên tục (CRRT).')].filter(Boolean);
 }
 
 function render() {
@@ -241,8 +241,8 @@ function render() {
   nodes.push(...rec.warnings.map(k => el('p', { class: 'alert' }, WARN[k])));
   nodes.push(el('p', { class: 'for' }, `${drug.name}. ${regimen.name}`));
   if (regimen.weightOk && !regimen.weightOk(values.weight)) nodes.push(el('p', { class: 'alert stop' }, `Cân nặng ${vi(values.weight)} kg không thuộc mức liều đang chọn. Chọn lại ở ô “Chỉ định, mức liều”.`));
-  if (rec.withheld && guide.key === 'nm') {
-    nodes.push(...dialysisDoses(regimen, kg, type), el('p', { class: 'usual-line' }, `Liều thường: ${regimen.usual}`), ...notes);
+  if (rec.withheld && (guide.key === 'nm' || regimen.hd)) {
+    nodes.push(...dialysisDoses(regimen, kg, type, guide.key), el('p', { class: 'usual-line' }, `Liều thường: ${regimen.usual}`), ...notes);
   } else if (rec.withheld) {
     nodes.push(el('p', { class: 'alert stop' }, 'Người bệnh lọc máu: ClCr và eGFR không áp dụng nên ứng dụng không đưa liều. Tra mục lọc máu trên nhãn thuốc.'));
     if (drug.guides.some(g => g.regimens.some(x => x.hd || x.pd))) nodes.push(el('p', { class: 'note' }, 'Nguồn Nebraska Medicine có liều khi lọc máu cho thuốc này. Chọn ở ô “Nguồn liều”.'));

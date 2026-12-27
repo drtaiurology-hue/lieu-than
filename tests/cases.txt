@@ -31,6 +31,7 @@ gabapentin|g1200|45=700 mg x 2 lần/ngày
 levofloxacin|uti750|50=750 mg mỗi 24 giờ|49.9=750 mg mỗi 48 giờ|19.9=750 mg liều đầu, sau đó 500 mg mỗi 48 giờ
 levofloxacin|cbp|20=500 mg liều đầu, sau đó 250 mg mỗi 24 giờ|19.9=500 mg liều đầu, sau đó 250 mg mỗi 48 giờ
 levofloxacin|uti250|20=250 mg mỗi 24 giờ|19.9=250 mg mỗi 48 giờ
+moxifloxacin|std|120=400 mg mỗi 24 giờ|29.9=400 mg mỗi 24 giờ|4=400 mg mỗi 24 giờ
 levofloxacin|cystitis|10=250 mg mỗi 24 giờ
 meropenem|d1000|50.1=1 g mỗi 8 giờ|50=1 g mỗi 12 giờ|25=500 mg mỗi 12 giờ
 meropenem|d500|9.9=250 mg mỗi 24 giờ

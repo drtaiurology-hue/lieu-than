@@ -57,3 +57,7 @@ Chỗ tài liệu thiếu hoặc lỗi, để trống và ghi rõ, không tự s
 Người làm tự diễn giải, cần dược sĩ lâm sàng xem lại: "ESRD" của maribavir là ClCr < 15; "severe renal impairment" của artemether/lumefantrine là ClCr < 30; dòng "0" của colistin áp cho ClCr < 5; khối nạc của ethambutol và pyrazinamide lấy bằng cân nặng lý tưởng (hoặc thực nếu thấp hơn); liều lọc máu của acyclovir và cefuroxime chỉ áp cho đường tĩnh mạch; ciprofloxacin tĩnh mạch liều mỗi 8 giờ khi lọc máu là 400 mg mỗi 24 giờ; ribavirin 15 đến 20 mg/kg là tổng liều mỗi ngày; phần trăm của TMP/SMX đổi ra số cụ thể cho từng chỉ định, kể cả dự phòng; bậc theo ClCr của amikacin chỉ áp cho liều 15 và 20 mg/kg.
 
 Không nạp: liều trẻ em.
+
+## Bổ sung moxifloxacin (27/12/2026)
+
+Moxifloxacin theo nhãn FDA (Mylan Institutional, 16/03/2026), vì Nebraska Medicine 4/2026 không còn thuốc này. Nhãn ghi không chỉnh liều ở mọi mức suy thận, kể cả HD và CAPD, nên nguồn FDA cũng hiện liều lọc máu khi nhãn có nêu. Tổng cộng 188 thuốc, 101 thuốc có nhãn FDA.

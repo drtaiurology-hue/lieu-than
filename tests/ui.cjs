@@ -121,6 +121,13 @@ const server = http.createServer((q, s) => {
   assert.ok(t.includes('không đưa liều') && t.includes('Nguồn Nebraska Medicine có liều khi lọc máu') && !t.includes('500 mg'), t);
   await pick('lovenox', /Enoxaparin/);
   assert.ok(!(await result()).includes('Nebraska'));
+  await pick('avelox', /Moxifloxacin/);                                      // nhãn FDA có nêu lọc máu
+  t = await result();
+  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('400 mg mỗi 24 giờ (không cần chỉnh, nhãn nêu CAPD)') && t.includes('Nhãn không nêu liều khi lọc máu liên tục'), t);
+  await shot('14-moxifloxacin-loc-mau');
+  await page.getByLabel('Lọc máu', { exact: true }).click();
+  t = await result();
+  assert.ok(t.includes('Không cần chỉnh liều') && t.includes('400 mg mỗi 24 giờ') && t.includes('không có chỉ định NKTN'), t);
 
   await page.getByText('Xóa để nhập người bệnh mới').click();
   await page.waitForTimeout(50);
@@ -128,7 +135,7 @@ const server = http.createServer((q, s) => {
   assert.ok((await result()).startsWith('Cần nhập'));
 
   await page.getByRole('button', { name: 'Bảng liều' }).click();
-  assert.equal(await page.locator('.sheet').count(), 187);
+  assert.equal(await page.locator('.sheet').count(), 188);
   await page.locator('.sheet summary').nth(2).click();
   await shot('6-bang-lieu');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -136,7 +143,7 @@ const server = http.createServer((q, s) => {
 
   // Mất mạng: mở lại vẫn chạy
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v4')).keys()).length >= 18);
+  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v5')).keys()).length >= 18);
   await page.reload();
   await ctx.setOffline(true);
   await new Promise(r => { server.close(r); server.closeAllConnections(); });

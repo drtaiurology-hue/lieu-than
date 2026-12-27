@@ -1,9 +1,9 @@
 # Liều Thận
 
-Ứng dụng web cài được trên iPhone: tính ClCr, eGFR và đưa liều cho người lớn. Danh mục có 187 thuốc, trong đó 70 thuốc kháng khuẩn. Chạy khi mất mạng, không lưu và không gửi dữ liệu người bệnh.
+Ứng dụng web cài được trên iPhone: tính ClCr, eGFR và đưa liều cho người lớn. Danh mục có 188 thuốc, trong đó 71 thuốc kháng khuẩn. Chạy khi mất mạng, không lưu và không gửi dữ liệu người bệnh.
 
 Có hai nguồn liều, không trộn số liệu với nhau:
-- **Nhãn FDA** (DailyMed): 100 thuốc.
+- **Nhãn FDA** (DailyMed): 101 thuốc.
 - **Nebraska Medicine**, Renal Dosage Adjustment Guidelines for Antimicrobials, duyệt 4/2026: 137 mục, có liều thận nhân tạo và lọc màng bụng khi tài liệu nêu.
 
 Thuốc có ở cả hai nguồn (50 thuốc) thì chọn nguồn ở ô "Nguồn liều".
