@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Liều Thận</title>
+<meta name="description" content="Tra liều thuốc theo chức năng thận ở người lớn.">
+<meta name="theme-color" content="#123940">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liều Thận">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Liều Thận</h1>
+  <nav class="tabs" aria-label="Màn hình">
+    <button type="button" data-view="calc" aria-current="page">Tính liều</button>
+    <button type="button" data-view="table">Bảng liều</button>
+  </nav>
+</header>
+
+<main id="view-calc">
+  <form id="form" autocomplete="off" novalidate>
+    <div class="field drug">
+      <label for="drug">Tên thuốc</label>
+      <input id="drug" type="text" role="combobox" aria-expanded="false" aria-controls="drug-list" aria-autocomplete="list"
+        placeholder="Hoạt chất hoặc biệt dược" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <ul id="drug-list" role="listbox" aria-label="Thuốc" hidden></ul>
+      <p class="error" id="drug-error" role="status"></p>
+    </div>
+    <div class="field" id="regimen-field" hidden>
+      <label for="regimen">Chỉ định, mức liều</label>
+      <select id="regimen"></select>
+    </div>
+
+    <div class="grid">
+      <fieldset class="field">
+        <legend>Giới</legend>
+        <div class="segment">
+          <label><input type="radio" id="sex-M" name="sex" value="M"><span>Nam</span></label>
+          <label><input type="radio" id="sex-F" name="sex" value="F"><span>Nữ</span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="age">Tuổi</label>
+        <input id="age" type="text" inputmode="numeric" maxlength="3" aria-describedby="age-error">
+        <p class="error" id="age-error"></p>
+      </div>
+      <div class="field">
+        <label for="weight">Cân nặng (kg)</label>
+        <input id="weight" type="text" inputmode="decimal" maxlength="6" aria-describedby="weight-error">
+        <p class="error" id="weight-error"></p>
+      </div>
+      <div class="field">
+        <label for="height">Chiều cao (cm)</label>
+        <input id="height" type="text" inputmode="decimal" maxlength="6" aria-describedby="height-error">
+        <p class="error" id="height-error"></p>
+      </div>
+      <div class="field wide">
+        <label for="scr">Creatinin máu</label>
+        <div class="with-unit">
+          <input id="scr" type="text" inputmode="decimal" maxlength="7" aria-describedby="scr-error">
+          <div class="segment" role="radiogroup" aria-label="Đơn vị creatinin">
+            <label><input type="radio" id="unit-umol" name="unit" value="umol" checked><span>µmol/L</span></label>
+            <label><input type="radio" id="unit-mgdl" name="unit" value="mgdl"><span>mg/dL</span></label>
+          </div>
+        </div>
+        <p class="error" id="scr-error"></p>
+      </div>
+    </div>
+
+    <fieldset class="field flags">
+      <legend>Tình huống đặc biệt</legend>
+      <div class="chips">
+        <label><input type="checkbox" id="dialysis" name="dialysis"><span>Lọc máu</span></label>
+        <label><input type="checkbox" id="aki" name="aki"><span>Creatinin chưa ổn định, AKI</span></label>
+        <label id="pregnancy-chip" hidden><input type="checkbox" id="pregnancy" name="pregnancy"><span>Thai kỳ</span></label>
+        <label><input type="checkbox" id="muscle" name="muscle"><span>Khối cơ bất thường</span></label>
+      </div>
+    </fieldset>
+    <button type="reset" class="reset">Xóa để nhập người bệnh mới</button>
+  </form>
+
+  <section id="result" aria-live="polite" aria-label="Kết quả"></section>
+
+  <details class="methods">
+    <summary>Công thức và tài liệu tham khảo</summary>
+    <ul>
+      <li>ClCr theo Cockcroft-Gault. Cockcroft DW, Gault MH. Nephron 1976;16:31-41.</li>
+      <li>Cân nặng tính ClCr: thực nếu BMI dưới 18,5; lý tưởng (Devine) nếu BMI 18,5 đến dưới 25, hoặc thực nếu thấp hơn; hiệu chỉnh hệ số 0,4 nếu BMI từ 25. Winter MA, et al. Pharmacotherapy 2012;32:604-12.</li>
+      <li>Vài nhãn thuốc quy định cách tính ClCr riêng (cân nặng thực, cân nặng lý tưởng, quy về 1,73 m²). Với các thuốc đó, ứng dụng tính thêm một dòng ClCr và dùng dòng in đậm để chọn liều.</li>
+      <li>Liều mg/kg tính theo cân nặng thực, trừ thuốc có ghi chú khác.</li>
+      <li>eGFR theo CKD-EPI creatinin 2021. Inker LA, et al. N Engl J Med 2021;385:1737-49.</li>
+      <li>eGFR theo BSA thực = eGFR × BSA ÷ 1,73. BSA theo Mosteller RD. N Engl J Med 1987;317:1098.</li>
+      <li>Liều theo nhãn thuốc của FDA (DailyMed). Nguồn ghi ở từng thuốc.</li>
+    </ul>
+    <p>Dữ liệu người bệnh chỉ nằm trên màn hình này, không được lưu hay gửi đi.</p>
+  </details>
+</main>
+
+<main id="view-table" hidden></main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

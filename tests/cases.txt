@@ -1,0 +1,191 @@
+# thuốc|phác đồ|giá trị=liều|...  Ghi lại từ nhãn thuốc, độc lập với js/data, gồm hai phía của ngưỡng.
+# avoid: không dùng. nodata: nhãn không có liều.
+allopurinol|gout|60.1=100 mg mỗi ngày, tăng dần|60=50 mg mỗi ngày|30=50 mg cách ngày|15=50 mg x 2 lần/tuần|4.9=50 mg x 1 lần/tuần
+allopurinol|cancer|20.1=300 đến 800 mg mỗi ngày|20=200 mg mỗi ngày|9.9=100 mg mỗi ngày
+amoxclav|severe|30=875/125 mg mỗi 12 giờ hoặc 500/125 mg mỗi 8 giờ|29.9=500/125 mg hoặc 250/125 mg mỗi 12 giờ, tùy mức độ nặng
+amoxclav|mild|9.9=500/125 mg hoặc 250/125 mg mỗi 24 giờ, tùy mức độ nặng
+cefazolin|uti|35=1 g mỗi 12 giờ|34.9=500 mg mỗi 12 giờ|10=500 mg mỗi 18 đến 24 giờ
+cefazolin|moderate|54.9=500 mg đến 1 g, cách nhau ít nhất 8 giờ
+cefazolin|severe|34=500 đến 750 mg mỗi 12 giờ
+cefepime|uti05|60.1=500 mg mỗi 12 giờ|29.9=500 mg mỗi 24 giờ|10.9=250 mg mỗi 24 giờ
+cefepime|uti1|60=1 g mỗi 24 giờ|29=500 mg mỗi 24 giờ
+cefepime|uti2|30=2 g mỗi 24 giờ|11=1 g mỗi 24 giờ|10=500 mg mỗi 24 giờ
+cefepime|fn|45=2 g mỗi 12 giờ|20=2 g mỗi 24 giờ|5=1 g mỗi 24 giờ
+cefixime|std|60=400 mg mỗi ngày|59.9=260 mg mỗi ngày, dạng hỗn dịch|20=200 mg mỗi ngày (nửa viên 400 mg)
+cefpodoxime|d200|30=200 mg mỗi 12 giờ|29.9=200 mg mỗi 24 giờ
+ceftazidime|std|50.1=1 g mỗi 8 đến 12 giờ|50=1 g mỗi 12 giờ|30=1 g mỗi 24 giờ|15=500 mg mỗi 24 giờ
+ceftazidime|severe|4.9=500 mg mỗi 48 giờ
+cefuroxime|d250|30=250 mg mỗi 12 giờ|29.9=250 mg mỗi 24 giờ
+cefuroxime|d500|9.9=500 mg mỗi 48 giờ
+ciprofloxacin|cbp|50.1=500 mg mỗi 12 giờ|50=250 đến 500 mg mỗi 12 giờ|29.9=250 đến 500 mg mỗi 18 giờ
+enoxaparin|pro|30=40 mg mỗi 24 giờ|29.9=30 mg mỗi 24 giờ
+enoxaparin|ortho|29=30 mg mỗi 24 giờ
+enoxaparin|dvt|29=1 mg/kg mỗi 24 giờ
+ertapenem|std|30.1=1 g mỗi 24 giờ|30=500 mg mỗi 24 giờ
+fluconazole|vag|10=150 mg một liều duy nhất
+fluconazole|oro|50=200 mg ngày đầu, sau đó 50 mg mỗi 24 giờ
+fluconazole|crypto|50.1=400 mg ngày đầu, sau đó 200 mg mỗi 24 giờ
+gabapentin|g300|60=300 mg x 3 lần/ngày|59.9=200 mg x 2 lần/ngày
+gabapentin|g600|30=400 mg x 1 lần/ngày
+gabapentin|g1200|45=700 mg x 2 lần/ngày
+levofloxacin|uti750|50=750 mg mỗi 24 giờ|49.9=750 mg mỗi 48 giờ|19.9=750 mg liều đầu, sau đó 500 mg mỗi 48 giờ
+levofloxacin|cbp|20=500 mg liều đầu, sau đó 250 mg mỗi 24 giờ|19.9=500 mg liều đầu, sau đó 250 mg mỗi 48 giờ
+levofloxacin|uti250|20=250 mg mỗi 24 giờ|19.9=250 mg mỗi 48 giờ
+levofloxacin|cystitis|10=250 mg mỗi 24 giờ
+meropenem|d1000|50.1=1 g mỗi 8 giờ|50=1 g mỗi 12 giờ|25=500 mg mỗi 12 giờ
+meropenem|d500|9.9=250 mg mỗi 24 giờ
+nitrofurantoin|uti|60=100 mg mỗi 12 giờ trong 7 ngày
+piptazo|std|40.1=3,375 g mỗi 6 giờ|40=2,25 g mỗi 6 giờ|19.9=2,25 g mỗi 8 giờ
+piptazo|hap|20=3,375 g mỗi 6 giờ|19.9=2,25 g mỗi 6 giờ
+tmpsmx|uti|30.1=160/800 mg mỗi 12 giờ|30=Nửa liều thường: 80/400 mg mỗi 12 giờ
+valacyclovir|zoster|49.9=1 g mỗi 12 giờ|29.9=1 g mỗi 24 giờ|9.9=500 mg mỗi 24 giờ
+valacyclovir|gh1|30=1 g mỗi 12 giờ
+valacyclovir|gh2|29=500 mg mỗi 24 giờ
+valacyclovir|sup9|29=500 mg mỗi 48 giờ
+valacyclovir|labial|9=500 mg một liều duy nhất
+amoxicillin|severe|30=875 mg mỗi 12 giờ hoặc 500 mg mỗi 8 giờ|29.9=500 mg hoặc 250 mg mỗi 12 giờ, tùy mức độ nặng|10=500 mg hoặc 250 mg mỗi 12 giờ, tùy mức độ nặng|9.9=500 mg hoặc 250 mg mỗi 24 giờ, tùy mức độ nặng
+amoxicillin|mild|30=500 mg mỗi 12 giờ hoặc 250 mg mỗi 8 giờ
+ampsulb|std|30=1,5 đến 3 g mỗi 6 đến 8 giờ|29.9=1,5 đến 3 g mỗi 12 giờ|15=1,5 đến 3 g mỗi 12 giờ|14.9=1,5 đến 3 g mỗi 24 giờ|5=1,5 đến 3 g mỗi 24 giờ|4.9=nodata
+peng|strep|10=12 đến 24 triệu đơn vị/ngày, chia đều mỗi 4 đến 6 giờ|9.9=Liều nạp đủ, sau đó một nửa liều nạp mỗi 8 đến 10 giờ
+peng|staph|10=5 đến 24 triệu đơn vị/ngày, chia đều mỗi 4 đến 6 giờ
+cephalexin|std|30=250 mg mỗi 6 giờ hoặc 500 mg mỗi 12 giờ|29.9=250 mg mỗi 8 giờ hoặc mỗi 12 giờ|14.9=250 mg mỗi 24 giờ|5=250 mg mỗi 24 giờ|4.9=250 mg mỗi 48 giờ hoặc mỗi 60 giờ
+cephalexin|severe|60=Tối đa 4 g/ngày, chia 2 đến 4 lần|59.9=Tối đa 1 g/ngày|29.9=250 mg mỗi 8 giờ hoặc mỗi 12 giờ
+cefadroxil|cystitis|50.1=1 đến 2 g/ngày, chia 1 đến 2 lần|50=Liều đầu 1 g, sau đó 500 mg mỗi 12 giờ|25=Liều đầu 1 g, sau đó 500 mg mỗi 24 giờ|10=Liều đầu 1 g, sau đó 500 mg mỗi 36 giờ
+cefadroxil|uti|60=1 g mỗi 12 giờ
+cefadroxil|skin|60=1 g/ngày, chia 1 đến 2 lần
+cefprozil|d500q12|30=500 mg mỗi 12 giờ|29.9=250 mg mỗi 12 giờ
+cefprozil|d250q12|29=125 mg mỗi 12 giờ
+cefprozil|d500q24|30=500 mg mỗi 24 giờ|29=250 mg mỗi 24 giờ
+cefdinir|bid|30=300 mg mỗi 12 giờ|29.9=300 mg mỗi 24 giờ
+cefdinir|any|30=300 mg mỗi 12 giờ hoặc 600 mg mỗi 24 giờ
+cefuroximeiv|std|20.1=750 mg đến 1,5 g mỗi 8 giờ|20=750 mg mỗi 12 giờ|10=750 mg mỗi 12 giờ|9.9=750 mg mỗi 24 giờ
+cefoxitin|std|50.1=1 đến 2 g mỗi 6 đến 8 giờ|50=1 đến 2 g mỗi 8 đến 12 giờ|29.9=1 đến 2 g mỗi 12 đến 24 giờ|9.9=0,5 đến 1 g mỗi 12 đến 24 giờ|4.9=0,5 đến 1 g mỗi 24 đến 48 giờ
+cefotetan|std|30.1=1 đến 2 g mỗi 12 giờ|30=1 đến 2 g mỗi 24 giờ|9.9=1 đến 2 g mỗi 48 giờ
+cefotetan|life|31=3 g mỗi 12 giờ|10=3 g mỗi 24 giờ
+cefotaxime|mild|20=1 g mỗi 12 giờ|19.9=500 mg mỗi 12 giờ
+cefotaxime|mod|20=1 đến 2 g mỗi 8 giờ|19=500 mg đến 1 g mỗi 8 giờ
+cefotaxime|sepsis|20=2 g mỗi 6 đến 8 giờ|19=1 g mỗi 6 đến 8 giờ
+cefotaxime|life|20=2 g mỗi 4 giờ|19=1 g mỗi 4 giờ
+ceftaroline|std|50.1=600 mg mỗi 12 giờ|50=400 mg mỗi 12 giờ|30=300 mg mỗi 12 giờ|15=300 mg mỗi 12 giờ|14.9=200 mg mỗi 12 giờ
+ceftobiprole|skin|150.1=667 mg mỗi 6 giờ|150=667 mg mỗi 8 giờ|50=667 mg mỗi 8 giờ|49.9=667 mg mỗi 12 giờ|29.9=333 mg mỗi 12 giờ|14.9=333 mg mỗi 24 giờ
+ceftobiprole|sab|151=667 mg mỗi 6 giờ|50=667 mg mỗi 6 giờ ngày 1 đến 8, mỗi 8 giờ từ ngày 9|49=667 mg mỗi 8 giờ ngày 1 đến 8, mỗi 12 giờ từ ngày 9|29=333 mg mỗi 8 giờ ngày 1 đến 8, mỗi 12 giờ từ ngày 9|14=333 mg mỗi 24 giờ
+ceftolozane|cuti|50.1=1,5 g mỗi 8 giờ|50=750 mg mỗi 8 giờ|29.9=375 mg mỗi 8 giờ|14.9=nodata
+ceftolozane|hap|51=3 g mỗi 8 giờ|30=1,5 g mỗi 8 giờ|29=750 mg mỗi 8 giờ|14=nodata
+ceftazavi|std|50.1=2,5 g mỗi 8 giờ|50=1,25 g mỗi 8 giờ|31=1,25 g mỗi 8 giờ|30=0,94 g mỗi 12 giờ|16=0,94 g mỗi 12 giờ|15=0,94 g mỗi 24 giờ|6=0,94 g mỗi 24 giờ|5=0,94 g mỗi 48 giờ
+cefiderocol|std|120=2 g mỗi 6 giờ|119.9=2 g mỗi 8 giờ|60=2 g mỗi 8 giờ|59.9=1,5 g mỗi 8 giờ|29.9=1 g mỗi 8 giờ|14.9=0,75 g mỗi 12 giờ
+imipenem|d500q6|90=500 mg mỗi 6 giờ|89.9=400 mg mỗi 6 giờ|59.9=300 mg mỗi 6 giờ|29.9=200 mg mỗi 6 giờ|14.9=avoid
+imipenem|d1000q8|90=1 g mỗi 8 giờ|60=500 mg mỗi 6 giờ|30=500 mg mỗi 8 giờ|15=500 mg mỗi 12 giờ|14=avoid
+imipenem|d1000q6|90=1 g mỗi 6 giờ|60=750 mg mỗi 8 giờ|30=500 mg mỗi 6 giờ|15=500 mg mỗi 12 giờ
+imirel|std|90=1,25 g mỗi 6 giờ|89.9=1 g mỗi 6 giờ|59.9=0,75 g mỗi 6 giờ|29.9=0,5 g mỗi 6 giờ|14.9=avoid
+merovab|cuti|50=4 g mỗi 8 giờ|49.9=2 g mỗi 8 giờ|29.9=2 g mỗi 12 giờ|14.9=1 g mỗi 12 giờ
+sulopenem|uti|15=1 viên (500/500 mg) x 2 lần/ngày trong 5 ngày|14.9=avoid
+aztreonam|uti|30.1=500 mg đến 1 g mỗi 8 đến 12 giờ|30=Liều nạp 1 g hoặc 2 g, sau đó 250 đến 500 mg mỗi 8 đến 12 giờ|9.9=Liều đầu như thường, sau đó 125 đến 250 mg mỗi 8 đến 12 giờ
+aztreonam|mod|31=1 đến 2 g mỗi 8 đến 12 giờ|10=Liều nạp 1 g hoặc 2 g, sau đó 500 mg đến 1 g mỗi 8 đến 12 giờ|9=Liều đầu như thường, sau đó 250 đến 500 mg mỗi 8 đến 12 giờ
+aztreonam|severe|31=2 g mỗi 6 đến 8 giờ|20=Liều nạp 1 g hoặc 2 g, sau đó 1 g mỗi 6 đến 8 giờ|5=Liều đầu như thường, sau đó 500 mg mỗi 6 đến 8 giờ
+aztavi|ciai|50.1=Liều nạp 2,67 g, sau đó 2 g mỗi 6 giờ|50=Liều nạp 2,67 g, sau đó 1 g mỗi 6 giờ|30=Liều nạp 1,8 g, sau đó 0,9 g mỗi 8 giờ|15=Liều nạp 1,33 g, sau đó 0,9 g mỗi 12 giờ
+ciproiv|uti|30.1=200 đến 400 mg mỗi 8 đến 12 giờ|30=200 đến 400 mg mỗi 18 đến 24 giờ|5=200 đến 400 mg mỗi 18 đến 24 giờ|4.9=nodata
+ciproiv|cbp|31=400 mg mỗi 12 giờ
+ciproiv|hap|31=400 mg mỗi 8 giờ
+ciproiv|other|31=400 mg mỗi 8 đến 12 giờ
+ofloxacin|d200|50.1=200 mg mỗi 12 giờ|50=Liều đầu 200 mg, sau đó 200 mg mỗi 24 giờ|20=Liều đầu 200 mg, sau đó 200 mg mỗi 24 giờ|19.9=Liều đầu 200 mg, sau đó 100 mg mỗi 24 giờ
+ofloxacin|d300|51=300 mg mỗi 12 giờ|19=Liều đầu 300 mg, sau đó 150 mg mỗi 24 giờ
+ofloxacin|d400|51=400 mg mỗi 12 giờ|19=Liều đầu 400 mg, sau đó 200 mg mỗi 24 giờ
+delafloxacin|iv|30=300 mg mỗi 12 giờ|29.9=200 mg mỗi 12 giờ|14.9=avoid
+delafloxacin|po|15=450 mg mỗi 12 giờ|14.9=avoid
+gentamicin|serious|100.1=1 mg/kg mỗi 8 giờ|100=Liều đầu 1 mg/kg, sau đó 80% liều này mỗi 8 giờ|70=Liều đầu 1 mg/kg, sau đó 65% liều này mỗi 8 giờ|50=Liều đầu 1 mg/kg, sau đó 55% liều này mỗi 8 giờ|42=Liều đầu 1 mg/kg, sau đó 50% liều này mỗi 8 giờ|40=Liều đầu 1 mg/kg, sau đó 40% liều này mỗi 8 giờ|32=Liều đầu 1 mg/kg, sau đó 35% liều này mỗi 8 giờ|27=Liều đầu 1 mg/kg, sau đó 30% liều này mỗi 8 giờ|22=Liều đầu 1 mg/kg, sau đó 25% liều này mỗi 8 giờ|17=Liều đầu 1 mg/kg, sau đó 20% liều này mỗi 8 giờ|10=Liều đầu 1 mg/kg, sau đó 15% liều này mỗi 8 giờ|9.9=Liều đầu 1 mg/kg, sau đó 10% liều này mỗi 8 giờ
+gentamicin|life|101=1,7 mg/kg mỗi 8 giờ|60=Liều đầu 1,7 mg/kg, sau đó 65% liều này mỗi 8 giờ
+amikacin|std|100=7,5 mg/kg mỗi 12 giờ|99.9=Liều đầu 7,5 mg/kg, sau đó 7,5 mg/kg x ClCr/100 mỗi 12 giờ
+plazomicin|cuti|90=15 mg/kg mỗi 24 giờ|60=15 mg/kg mỗi 24 giờ|59.9=10 mg/kg mỗi 24 giờ|29.9=10 mg/kg mỗi 48 giờ|14.9=nodata
+colistimethate|std|80=2,5 đến 5 mg/kg/ngày, chia 2 đến 4 lần|79.9=2,5 đến 3,8 mg/kg/ngày, chia 2 lần|49.9=2,5 mg/kg/ngày, dùng 1 lần hoặc chia 2 lần|29.9=1,5 mg/kg mỗi 36 giờ|9.9=nodata
+vancomycin|std|100.1=500 mg mỗi 6 giờ hoặc 1 g mỗi 12 giờ|100=Liều đầu ít nhất 15 mg/kg, sau đó tổng 1390 đến 1545 mg mỗi 24 giờ|85=Liều đầu ít nhất 15 mg/kg, sau đó tổng 1235 đến 1390 mg mỗi 24 giờ|75=Liều đầu ít nhất 15 mg/kg, sau đó tổng 1080 đến 1235 mg mỗi 24 giờ|65=Liều đầu ít nhất 15 mg/kg, sau đó tổng 925 đến 1080 mg mỗi 24 giờ|55=Liều đầu ít nhất 15 mg/kg, sau đó tổng 770 đến 925 mg mỗi 24 giờ|45=Liều đầu ít nhất 15 mg/kg, sau đó tổng 620 đến 770 mg mỗi 24 giờ|35=Liều đầu ít nhất 15 mg/kg, sau đó tổng 465 đến 620 mg mỗi 24 giờ|25=Liều đầu ít nhất 15 mg/kg, sau đó tổng 310 đến 465 mg mỗi 24 giờ|10=Liều đầu ít nhất 15 mg/kg, sau đó tổng 155 đến 310 mg mỗi 24 giờ|9.9=nodata
+telavancin|std|50.1=10 mg/kg mỗi 24 giờ|50=7,5 mg/kg mỗi 24 giờ|29.9=10 mg/kg mỗi 48 giờ|9.9=nodata
+dalbavancin|single|30=1500 mg một liều duy nhất|29.9=1125 mg một liều duy nhất
+daptomycin|sab|30=6 mg/kg mỗi 24 giờ|29.9=6 mg/kg mỗi 48 giờ
+daptomycin|skin|30=4 mg/kg mỗi 24 giờ|29.9=4 mg/kg mỗi 48 giờ
+trimethoprim|uti|30.1=100 mg mỗi 12 giờ hoặc 200 mg mỗi 24 giờ|30=50 mg mỗi 12 giờ|15=50 mg mỗi 12 giờ|14.9=avoid
+gepotidacin|uti|30=1500 mg x 2 lần/ngày trong 5 ngày|29.9=avoid
+gepotidacin|gc|30=3000 mg, nhắc lại 3000 mg sau 12 giờ|29.9=avoid
+clarithromycin|std|30=250 đến 500 mg mỗi 12 giờ|29.9=Giảm 50% liều thường
+clarithromycin|pi|60.1=250 đến 500 mg mỗi 12 giờ|60=Giảm 50% liều thường|29.9=Giảm 75% liều thường
+acyclovir|zoster|25.1=800 mg mỗi 4 giờ, 5 lần/ngày|25=800 mg mỗi 8 giờ|10=800 mg mỗi 12 giờ
+acyclovir|gh1|10.1=200 mg mỗi 4 giờ, 5 lần/ngày|10=200 mg mỗi 12 giờ
+acyclovir|sup|10.1=400 mg mỗi 12 giờ|10=200 mg mỗi 12 giờ
+acycloviriv|hsv|50.1=5 mg/kg mỗi 8 giờ|50=5 mg/kg mỗi 12 giờ|25=5 mg/kg mỗi 24 giờ|10=2,5 mg/kg mỗi 24 giờ
+acycloviriv|enc|50.1=10 mg/kg mỗi 8 giờ|50=10 mg/kg mỗi 12 giờ|25=10 mg/kg mỗi 24 giờ|10=5 mg/kg mỗi 24 giờ
+famciclovir|zoster|60=500 mg mỗi 8 giờ|59.9=500 mg mỗi 12 giờ|39.9=500 mg mỗi 24 giờ|19.9=250 mg mỗi 24 giờ
+famciclovir|gh|60=1000 mg mỗi 12 giờ trong 1 ngày|40=500 mg mỗi 12 giờ trong 1 ngày|20=500 mg một liều duy nhất|19=250 mg một liều duy nhất
+famciclovir|labial|60=1500 mg một liều duy nhất|40=750 mg một liều duy nhất|20=500 mg một liều duy nhất|19=250 mg một liều duy nhất
+famciclovir|sup|40=250 mg mỗi 12 giờ|39.9=125 mg mỗi 12 giờ|19.9=125 mg mỗi 24 giờ
+famciclovir|hiv|40=500 mg mỗi 12 giờ|39.9=500 mg mỗi 24 giờ|19.9=250 mg mỗi 24 giờ
+ganciclovir|ind|70=5 mg/kg mỗi 12 giờ|69.9=2,5 mg/kg mỗi 12 giờ|49.9=2,5 mg/kg mỗi 24 giờ|24.9=1,25 mg/kg mỗi 24 giờ|9.9=nodata
+ganciclovir|main|70=5 mg/kg mỗi 24 giờ|69.9=2,5 mg/kg mỗi 24 giờ|49.9=1,25 mg/kg mỗi 24 giờ|24.9=0,625 mg/kg mỗi 24 giờ|9.9=nodata
+valganciclovir|ind|60=900 mg x 2 lần/ngày|59.9=450 mg x 2 lần/ngày|39.9=450 mg x 1 lần/ngày|24.9=450 mg mỗi 2 ngày|9.9=avoid
+valganciclovir|main|60=900 mg x 1 lần/ngày|59.9=450 mg x 1 lần/ngày|39.9=450 mg mỗi 2 ngày|24.9=450 mg x 2 lần/tuần|9.9=avoid
+oseltamivir|treat|60.1=75 mg x 2 lần/ngày trong 5 ngày|60=30 mg x 2 lần/ngày trong 5 ngày|30=30 mg x 1 lần/ngày trong 5 ngày|10=avoid
+oseltamivir|proph|60.1=75 mg x 1 lần/ngày|60=30 mg x 1 lần/ngày|30=30 mg cách ngày|10=avoid
+peramivir|flu|50=600 mg một liều duy nhất|49.9=200 mg một liều duy nhất|29.9=100 mg một liều duy nhất|9.9=nodata
+paxlovid|covid|60=300 mg nirmatrelvir và 100 mg ritonavir x 2 lần/ngày|59.9=150 mg nirmatrelvir và 100 mg ritonavir x 2 lần/ngày|29.9=Ngày 1: 300 mg nirmatrelvir và 100 mg ritonavir, 1 lần. Ngày 2 đến 5: 150 mg và 100 mg x 1 lần/ngày
+amantadine|std|50.1=200 mg/ngày, uống 1 lần hoặc chia 2 lần|50=200 mg ngày đầu, sau đó 100 mg mỗi ngày|29.9=200 mg ngày đầu, sau đó 100 mg cách ngày|14.9=200 mg mỗi 7 ngày
+entecavir|naive|50=0,5 mg mỗi 24 giờ|49.9=0,25 mg mỗi 24 giờ hoặc 0,5 mg mỗi 48 giờ|29.9=0,15 mg mỗi 24 giờ hoặc 0,5 mg mỗi 72 giờ|9.9=0,05 mg mỗi 24 giờ hoặc 0,5 mg mỗi 7 ngày
+entecavir|lam|50=1 mg mỗi 24 giờ|49.9=0,5 mg mỗi 24 giờ hoặc 1 mg mỗi 48 giờ|29.9=0,3 mg mỗi 24 giờ hoặc 1 mg mỗi 72 giờ|9.9=0,1 mg mỗi 24 giờ hoặc 1 mg mỗi 7 ngày
+tenofovir|std|50=300 mg mỗi 24 giờ|49.9=300 mg mỗi 48 giờ|29.9=300 mg mỗi 72 đến 96 giờ|9.9=nodata
+tdfftc|hiv|50=1 viên (200/300 mg) mỗi 24 giờ|49.9=1 viên (200/300 mg) mỗi 48 giờ|29.9=avoid
+tdfftc|prep|60=1 viên (200/300 mg) mỗi 24 giờ|59.9=avoid
+emtricitabine|hiv|50=200 mg mỗi 24 giờ|49.9=200 mg mỗi 48 giờ|29.9=200 mg mỗi 72 giờ|14.9=200 mg mỗi 96 giờ
+lamivudine|hiv|50=150 mg x 2 lần/ngày hoặc 300 mg x 1 lần/ngày|49.9=150 mg x 1 lần/ngày|29.9=150 mg liều đầu, sau đó 100 mg x 1 lần/ngày|14.9=150 mg liều đầu, sau đó 50 mg x 1 lần/ngày|4.9=50 mg liều đầu, sau đó 25 mg x 1 lần/ngày
+adefovir|hbv|50=10 mg mỗi 24 giờ|49.9=10 mg mỗi 48 giờ|29.9=10 mg mỗi 72 giờ|9.9=nodata
+fondaparinux|pro|30=2,5 mg mỗi 24 giờ|29.9=avoid
+fondaparinux|t5|30=5 mg mỗi 24 giờ|29.9=avoid
+fondaparinux|t75|30=7,5 mg mỗi 24 giờ|29.9=avoid
+fondaparinux|t10|30=10 mg mỗi 24 giờ|29.9=avoid
+dabigatran|af|30.1=150 mg x 2 lần/ngày|30=75 mg x 2 lần/ngày|15=75 mg x 2 lần/ngày|14.9=nodata
+dabigatran|vte|30.1=150 mg x 2 lần/ngày|30=nodata
+dabigatran|hip|30.1=110 mg ngày đầu, sau đó 220 mg x 1 lần/ngày|30=nodata
+rivaroxaban|af|50.1=20 mg x 1 lần/ngày, cùng bữa tối|50=15 mg x 1 lần/ngày, cùng bữa tối
+rivaroxaban|vte|15=15 mg x 2 lần/ngày trong 21 ngày, sau đó 20 mg x 1 lần/ngày, cùng thức ăn|14.9=avoid
+rivaroxaban|ext|15=10 mg x 1 lần/ngày|14.9=avoid
+rivaroxaban|ortho|15=10 mg x 1 lần/ngày: 35 ngày (khớp háng), 12 ngày (khớp gối)|14.9=avoid
+rivaroxaban|med|15=10 mg x 1 lần/ngày trong 31 đến 39 ngày|14.9=avoid
+rivaroxaban|cad|5=2,5 mg x 2 lần/ngày, cùng aspirin 75 đến 100 mg/ngày
+edoxaban|af|95.1=avoid|95=60 mg x 1 lần/ngày|50.1=60 mg x 1 lần/ngày|50=30 mg x 1 lần/ngày|15=30 mg x 1 lần/ngày|14.9=avoid
+edoxaban|vte|120=60 mg x 1 lần/ngày|50=30 mg x 1 lần/ngày|14.9=avoid
+edoxaban|vte60|120=30 mg x 1 lần/ngày|15=30 mg x 1 lần/ngày|14.9=avoid
+eptifibatide|acs|50=Bolus 180 µg/kg, sau đó truyền 2 µg/kg/phút|49.9=Bolus 180 µg/kg, sau đó truyền 1 µg/kg/phút
+eptifibatide|pci|50=Hai bolus 180 µg/kg cách nhau 10 phút, truyền 2 µg/kg/phút|49.9=Hai bolus 180 µg/kg cách nhau 10 phút, truyền 1 µg/kg/phút
+atenolol|htn|35.1=50 đến 100 mg x 1 lần/ngày|35=Tối đa 50 mg/ngày|15=Tối đa 50 mg/ngày|14.9=Tối đa 25 mg/ngày
+atenolol|angina|36=50 đến 100 mg x 1 lần/ngày, có thể tới 200 mg|14=Tối đa 25 mg/ngày
+sotalol|arr|60.1=80 mg mỗi 12 giờ|59.9=80 mg mỗi 24 giờ|29.9=80 mg mỗi 36 đến 48 giờ|9.9=nodata
+lisinopril|htn|30.1=10 mg x 1 lần/ngày|30=5 mg x 1 lần/ngày|10=5 mg x 1 lần/ngày|9.9=2,5 mg x 1 lần/ngày
+lisinopril|hf|30.1=5 mg x 1 lần/ngày|30=2,5 mg x 1 lần/ngày|5=2,5 mg x 1 lần/ngày
+lisinopril|mi|30.1=5 mg trong 24 giờ đầu|30=2,5 mg x 1 lần/ngày
+enalapril|htn|30.1=5 mg x 1 lần/ngày|30=2,5 mg x 1 lần/ngày
+pregabalin|p150|60=150 mg/ngày, chia 2 đến 3 lần|59.9=75 mg/ngày, chia 2 đến 3 lần|30=25 đến 50 mg/ngày, chia 1 đến 2 lần|14.9=25 mg/ngày, uống 1 lần
+pregabalin|p300|60=300 mg/ngày, chia 2 đến 3 lần|50=150 mg/ngày, chia 2 đến 3 lần|20=75 mg/ngày, chia 1 đến 2 lần|10=25 đến 50 mg/ngày, uống 1 lần
+pregabalin|p450|50=225 mg/ngày, chia 2 đến 3 lần|20=100 đến 150 mg/ngày, chia 1 đến 2 lần|10=50 đến 75 mg/ngày, uống 1 lần
+pregabalin|p600|50=300 mg/ngày, chia 2 đến 3 lần|20=150 mg/ngày, chia 1 đến 2 lần|10=75 mg/ngày, uống 1 lần
+levetiracetam|std|80.1=500 đến 1500 mg mỗi 12 giờ|80=500 đến 1000 mg mỗi 12 giờ|50=250 đến 750 mg mỗi 12 giờ|30=250 đến 750 mg mỗi 12 giờ|29.9=250 đến 500 mg mỗi 12 giờ
+topiramate|mono|70=400 mg/ngày, chia 2 lần|69.9=200 mg/ngày, chia 2 lần
+topiramate|add|70=200 đến 400 mg/ngày, chia 2 lần|69.9=100 đến 200 mg/ngày, chia 2 lần
+topiramate|mig|70=100 mg/ngày, chia 2 lần|69.9=50 mg/ngày, chia 2 lần
+lacosamide|std|30=100 đến 200 mg x 2 lần/ngày, tối đa 400 mg/ngày|29.9=Tối đa 300 mg/ngày, chia 2 lần
+memantine|ad|30=10 mg x 2 lần/ngày|29.9=5 mg x 2 lần/ngày|5=5 mg x 2 lần/ngày|4.9=nodata
+pramipexole|pd|50.1=Khởi đầu 0,125 mg x 3 lần/ngày, tối đa 1,5 mg x 3 lần/ngày|50=Khởi đầu 0,125 mg x 2 lần/ngày, tối đa 0,75 mg x 3 lần/ngày|29.9=Khởi đầu 0,125 mg x 1 lần/ngày, tối đa 1,5 mg x 1 lần/ngày|14.9=nodata
+tramadol|pain|30=50 đến 100 mg mỗi 4 đến 6 giờ, tối đa 400 mg/ngày|29.9=50 đến 100 mg mỗi 12 giờ, tối đa 200 mg/ngày
+varenicline|smoke|30=1 mg x 2 lần/ngày|29.9=Khởi đầu 0,5 mg x 1 lần/ngày, tối đa 0,5 mg x 2 lần/ngày
+silodosin|bph|50.1=8 mg x 1 lần/ngày, cùng bữa ăn|50=4 mg x 1 lần/ngày, cùng bữa ăn|30=4 mg x 1 lần/ngày, cùng bữa ăn|29.9=avoid
+tadalafil|bph|50.1=5 mg x 1 lần/ngày|50=Khởi đầu 2,5 mg x 1 lần/ngày, có thể tăng lên 5 mg|29.9=avoid
+tadalafil|prn|50.1=Khởi đầu 10 mg, chỉnh trong khoảng 5 đến 20 mg, tối đa 1 lần/ngày|50=Khởi đầu 5 mg, tối đa 1 lần/ngày; liều tối đa 10 mg mỗi 48 giờ|29.9=Tối đa 5 mg mỗi 72 giờ
+tadalafil|daily|30=2,5 mg x 1 lần/ngày, có thể tăng lên 5 mg|29.9=avoid
+solifenacin|oab|30=5 mg x 1 lần/ngày, có thể tăng lên 10 mg|29.9=Tối đa 5 mg x 1 lần/ngày
+trospium|oab|30=20 mg x 2 lần/ngày|29.9=20 mg x 1 lần/ngày, trước khi ngủ
+mirabegron|oab|30=25 mg x 1 lần/ngày, có thể tăng lên 50 mg sau 4 đến 8 tuần|29.9=Tối đa 25 mg x 1 lần/ngày|14.9=avoid
+colchicine|pro|30=0,6 mg x 1 đến 2 lần/ngày|29.9=Khởi đầu 0,3 mg/ngày, tăng liều cần theo dõi sát
+colchicine|flare|30=1,2 mg, sau 1 giờ uống thêm 0,6 mg|29.9=1,2 mg, sau 1 giờ uống thêm 0,6 mg; không lặp lại trong 2 tuần
+sitagliptin|t2d|45=100 mg x 1 lần/ngày|44.9=50 mg x 1 lần/ngày|29.9=25 mg x 1 lần/ngày
+alogliptin|t2d|60=25 mg x 1 lần/ngày|59.9=12,5 mg x 1 lần/ngày|29.9=6,25 mg x 1 lần/ngày
+zoledronic|onc|60.1=4 mg mỗi 3 đến 4 tuần|60=3,5 mg mỗi 3 đến 4 tuần|49.9=3,3 mg mỗi 3 đến 4 tuần|39.9=3 mg mỗi 3 đến 4 tuần|29.9=avoid
+famotidine|ulcer|60=40 mg x 1 lần/ngày|59.9=Tối đa 20 mg/ngày hoặc 40 mg cách ngày|29.9=Tối đa 20 mg cách ngày hoặc 10 mg/ngày
+famotidine|gerd|60=20 mg x 2 lần/ngày|59.9=Tối đa 20 mg/ngày|29.9=Tối đa 20 mg cách ngày hoặc 10 mg/ngày
+metoclopramide|gerd|60.1=10 đến 15 mg x 4 lần/ngày, tối đa 60 mg/ngày|60=5 mg x 4 lần/ngày hoặc 10 mg x 3 lần/ngày, tối đa 30 mg/ngày|14.9=5 mg x 4 lần/ngày hoặc 10 mg x 2 lần/ngày, tối đa 20 mg/ngày
+metoclopramide|dgp|60.1=10 mg x 4 lần/ngày, tối đa 40 mg/ngày|59.9=5 mg x 4 lần/ngày, tối đa 20 mg/ngày|14.9=5 mg x 2 lần/ngày, tối đa 10 mg/ngày
+levocetirizine|std|80.1=5 mg x 1 lần/ngày, buổi tối|80=2,5 mg x 1 lần/ngày|50=2,5 mg cách ngày|30=2,5 mg x 2 lần/tuần|10=2,5 mg x 2 lần/tuần|9.9=avoid

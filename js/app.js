@@ -1,0 +1,283 @@
+import { validate, renal } from './calc.js';
+import { recommend, searchDrugs, tierLabel, pickTier, round1, doseWeight, doseMg } from './dosing.js';
+import { DRUGS, GROUPS, REVIEWED_BY } from './drugs.js';
+
+const $ = id => document.getElementById(id);
+const form = $('form');
+const vi = (n, d = 1) => n.toFixed(d).replace('.', ',');
+
+export const METRICS = {
+  crcl: { name: 'ClCr', long: 'ClCr (Cockcroft-Gault)', unit: 'mL/phút' },
+  egfr: { name: 'eGFR', long: 'eGFR (CKD-EPI 2021)', unit: 'mL/phút/1,73 m²' },
+  egfrBsa: { name: 'eGFR theo BSA', long: 'eGFR theo BSA thực', unit: 'mL/phút' },
+  crclActual: { name: 'ClCr theo cân nặng thực', long: 'ClCr theo cân nặng thực', unit: 'mL/phút' },
+  crclIdeal: { name: 'ClCr theo cân nặng lý tưởng', long: 'ClCr theo cân nặng lý tưởng', unit: 'mL/phút' },
+  crclIbw25: { name: 'ClCr theo cân nặng nhãn quy định', long: 'ClCr theo cân nặng nhãn quy định', unit: 'mL/phút' },
+  crclBsa: { name: 'ClCr theo 1,73 m²', long: 'ClCr quy về 1,73 m²', unit: 'mL/phút/1,73 m²' },
+};
+const WEIGHTS = { actual: 'cân nặng thực', ideal: 'cân nặng lý tưởng', adjusted: 'cân nặng hiệu chỉnh' };
+const KINDS = { usual: 'Không cần chỉnh liều', reduce: 'Liều hiệu chỉnh', raise: 'Tăng liều do thanh thải cao', avoid: 'Không dùng', nodata: 'Không có dữ liệu' };
+const WARN = {
+  aki: 'Creatinin chưa ổn định: ClCr và eGFR không phản ánh đúng chức năng thận. Hội chẩn dược lâm sàng, đánh giá lại hằng ngày.',
+  pregnancy: 'Thai kỳ: các công thức này chưa được thẩm định, và ứng dụng không xét an toàn của thuốc cho thai.',
+  muscle: 'Khối cơ bất thường: creatinin có thể ước tính sai chức năng thận. Cân nhắc cystatin C hoặc đo ClCr nước tiểu 24 giờ.',
+};
+
+// Tạo phần tử; văn bản luôn đi qua textContent.
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) node.setAttribute(k, v);
+  node.append(...kids.filter(k => k != null));
+  return node;
+}
+
+let drug = null;
+const touched = new Set();
+
+/* ---------- Chọn thuốc ---------- */
+const input = $('drug');
+const list = $('drug-list');
+let active = -1;
+
+function closeList() {
+  list.hidden = true;
+  active = -1;
+  input.setAttribute('aria-expanded', 'false');
+  input.removeAttribute('aria-activedescendant');
+}
+function openList() {
+  const found = searchDrugs(DRUGS, drug ? '' : input.value);
+  const option = d => {
+    const li = el('li', { role: 'option', id: `opt-${d.id}`, 'aria-selected': 'false' }, d.name);
+    if (d.aliases.length) li.append(el('small', {}, d.aliases.join(', ')));
+    li.addEventListener('pointerdown', e => e.preventDefault());   // giữ focus để không đóng danh sách trước khi chọn
+    li.addEventListener('click', () => choose(d));
+    return li;
+  };
+  list.replaceChildren(...GROUPS.flatMap(g => {
+    const items = found.filter(d => d.group === g.name);
+    return items.length ? [el('li', { role: 'presentation', class: 'group' }, g.name), ...items.map(option)] : [];
+  }));
+  list.scrollTop = 0;
+  active = -1;
+  list.hidden = !found.length;
+  input.setAttribute('aria-expanded', String(!!found.length));
+  $('drug-error').textContent = found.length ? '' : `Không có dữ liệu cho “${input.value.trim()}”. Ứng dụng không suy đoán liều, hãy tra nhãn thuốc.`;
+}
+function choose(d) {
+  drug = d;
+  input.value = d.name;
+  $('drug-error').textContent = '';
+  $('regimen').replaceChildren(...d.regimens.map(r => el('option', { value: r.id }, r.name)));
+  $('regimen-field').hidden = false;
+  closeList();
+  input.blur();
+  render();
+}
+input.addEventListener('focus', () => { input.select(); openList(); });
+input.addEventListener('input', () => {
+  drug = null;                        // sửa tên là bỏ kết quả của thuốc cũ
+  $('regimen-field').hidden = true;
+  openList();
+  render();
+});
+// Gõ đúng tên hoặc biệt dược thì coi như đã chọn.
+function acceptTyped() {
+  const typed = input.value.trim().toLowerCase();
+  const exact = drug ? [] : DRUGS.filter(d => [d.name, ...d.aliases].some(n => n.toLowerCase() === typed));
+  if (exact.length === 1) choose(exact[0]);
+  closeList();
+}
+input.addEventListener('blur', acceptTyped);
+input.addEventListener('change', acceptTyped);
+input.addEventListener('keydown', e => {
+  const items = [...list.querySelectorAll('[role=option]')];
+  if (e.key === 'Escape') return closeList();
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const pick = items[active] ?? (items.length === 1 ? items[0] : null);
+    if (!list.hidden && pick) pick.click();
+    return;
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(e.key) || !items.length) return;
+  e.preventDefault();
+  active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  items.forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+  items[active].scrollIntoView({ block: 'nearest' });
+  input.setAttribute('aria-activedescendant', items[active].id);
+});
+
+/* ---------- Kết quả ---------- */
+// Dòng quy đổi mg/kg ra mg, đặt ngay dưới liều.
+function amountLine(tier, kg, type, value) {
+  const mg = doseMg(tier, kg, value);
+  if (!mg) return null;
+  const each = mg.range && `${mg.range.map(n => vi(n, 0)).join(' đến ')} mg mỗi ${mg.per}`;
+  const amounts = [mg.first && `${vi(mg.first, 0)} mg liều đầu`, each && (mg.first ? `sau đó ${each}` : each)].filter(Boolean).join(', ');
+  return el('p', { class: 'amount' }, `≈ ${amounts}`, el('small', {}, `Theo ${WEIGHTS[type]} ${vi(kg)} kg`));
+}
+
+function scale(tiers, value) {
+  const top = tiers.length > 1 ? tiers[0].from : 60;
+  const max = Math.max(top * 1.45, Math.min(value * 1.08, top * 2.2));
+  const x = v => Math.min(98, Math.max(2, (v / max) * 100));
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 18');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const rect = (cls, a, w) => {
+    const r = document.createElementNS(ns, 'rect');
+    for (const [k, v] of Object.entries({ class: cls, x: a, y: 0, width: w, height: 18 })) r.setAttribute(k, v);
+    svg.append(r);
+  };
+  tiers.forEach((t, i) => {
+    const hi = i ? (tiers[i - 1].from / max) * 100 : 100;
+    const lo = (t.from / max) * 100;
+    rect(`${t.kind}-seg`, lo, hi - lo);
+    if (i) rect('seg-gap', hi - 0.35, 0.7);
+  });
+  rect('here', x(value) - 0.8, 1.6);
+
+  const box = el('div', { class: 'scale' }, svg);
+  const mark = el('span', { class: 'mark' }, vi(round1(value)));
+  mark.style.left = `${Math.min(94, Math.max(6, x(value)))}%`;
+  box.append(mark);
+  // Nhiều bậc sát nhau: ưu tiên ghi hai ngưỡng của bậc hiện tại, bỏ các số sẽ chồng lên nhau.
+  const i = tiers.indexOf(pickTier(tiers, value));
+  const placed = [];
+  for (const t of [tiers[i], tiers[i - 1], ...tiers]) {
+    const at = t?.from && (t.from / max) * 100;
+    if (!at || placed.some(p => Math.abs(p - at) < 8)) continue;
+    placed.push(at);
+    const tick = el('span', { class: 'tick' }, String(t.from));
+    tick.style.left = `${at}%`;
+    box.append(tick);
+  }
+  return box;
+}
+
+function valueRows(r) {
+  const row = (key, note) => el('tr', { class: drug?.metric === key ? 'used' : null },
+    el('th', { scope: 'row' }, METRICS[key].long, el('small', {}, [drug?.metric === key ? 'Dùng để chỉnh liều' : '', note].filter(Boolean).join('. '))),
+    el('td', {}, vi(round1(r[key])), el('small', {}, METRICS[key].unit)));
+  const bsa = `BSA ${vi(r.bsa, 2)} m²`;
+  const own = { crclActual: 'Theo nhãn thuốc này', crclIdeal: 'Hoặc cân nặng thực nếu thấp hơn', crclIbw25: 'Lý tưởng nếu cân nặng thực vượt từ 25%, còn lại là thực', crclBsa: bsa }[drug?.metric];
+  return el('table', { class: 'values' }, own ? row(drug.metric, own) : null,
+    row('crcl', `Theo ${WEIGHTS[r.weightType]} ${vi(r.weightUsed)} kg`), row('egfr', ''), row('egfrBsa', bsa));
+}
+
+function sourceLine(d) {
+  return el('p', { class: 'source' }, 'Nguồn: ',
+    el('a', { href: d.source.url, target: '_blank', rel: 'noopener noreferrer' }, d.source.title), `, ${d.source.section}, bản ${d.source.date}.`);
+}
+
+function render() {
+  const data = new FormData(form);
+  const raw = { sex: data.get('sex'), unit: data.get('unit') };
+  for (const k of ['age', 'weight', 'height', 'scr']) raw[k] = $(k).value;
+  $('pregnancy-chip').hidden = raw.sex !== 'F';
+
+  const { errors, values } = validate(raw);
+  for (const k of ['age', 'weight', 'height', 'scr']) {
+    const show = touched.has(k) && raw[k].trim() ? errors[k] : null;
+    $(`${k}-error`).textContent = show ?? '';
+    $(k).setAttribute('aria-invalid', String(!!show));
+  }
+
+  const out = $('result');
+  if (Object.keys(errors).length) {
+    const names = { sex: 'giới', age: 'tuổi', weight: 'cân nặng', height: 'chiều cao', scr: 'creatinin' };
+    out.replaceChildren(el('p', { class: 'hint' }, `Cần nhập đúng ${Object.keys(names).filter(k => errors[k]).map(k => names[k]).join(', ')} để tính.`));
+    return;
+  }
+
+  const r = renal(values);
+  const flags = Object.fromEntries(['dialysis', 'aki', 'muscle'].map(k => [k, data.has(k)]));
+  flags.pregnancy = raw.sex === 'F' && data.has('pregnancy');
+  const nodes = [];
+  const shortNote = values.height < 152.4 && r.weightType !== 'actual'
+    ? [el('p', { class: 'note' }, 'Chiều cao dưới 152,4 cm: cân nặng lý tưởng theo Devine kém tin cậy. Thận trọng khi ClCr gần ngưỡng chỉnh liều.')] : [];
+
+  if (!drug) {
+    nodes.push(...['aki', 'pregnancy', 'muscle'].filter(k => flags[k]).map(k => el('p', { class: 'alert' }, WARN[k])));
+    nodes.push(el('p', { class: 'hint' }, 'Chọn thuốc để xem liều.'), valueRows(r), ...shortNote);
+    out.replaceChildren(...nodes);
+    return;
+  }
+
+  const regimen = drug.regimens.find(g => g.id === $('regimen').value) ?? drug.regimens[0];
+  const rec = recommend(drug, regimen, r, flags);
+  nodes.push(...rec.warnings.map(k => el('p', { class: 'alert' }, WARN[k])));
+  nodes.push(el('p', { class: 'for' }, `${drug.name}. ${regimen.name}`));
+  if (regimen.weightOk && !regimen.weightOk(values.weight)) nodes.push(el('p', { class: 'alert stop' }, `Cân nặng ${vi(values.weight)} kg không thuộc mức liều đang chọn. Chọn lại ở ô “Chỉ định, mức liều”.`));
+  if (rec.withheld) {
+    nodes.push(el('p', { class: 'alert stop' }, 'Người bệnh lọc máu: ClCr và eGFR không áp dụng nên ứng dụng không đưa liều. Tra mục lọc máu trên nhãn thuốc.'));
+  } else {
+    const { tier } = rec;
+    const { kg, type } = doseWeight(drug, r, values.weight);
+    nodes.push(
+      el('p', { class: `dose-kind ${tier.kind}` }, tier.label ?? KINDS[tier.kind]),
+      el('p', { class: `dose ${tier.kind}` }, tier.dose));
+    const amount = amountLine(tier, kg, type, rec.value);
+    if (amount) nodes.push(amount);
+    if (tier.kind !== 'usual') nodes.push(el('p', { class: 'usual-line' }, `Liều thường: ${regimen.usual}`));
+    if (regimen.tiers.length > 1) nodes.push(scale(regimen.tiers, rec.value));
+    nodes.push(valueRows(r), ...shortNote);
+    for (const n of [regimen.note, drug.note]) if (n) nodes.push(el('p', { class: 'note' }, n));
+  }
+  nodes.push(sourceLine(drug));
+  if (!REVIEWED_BY) nodes.push(el('p', { class: 'source' }, 'Dược sĩ lâm sàng chưa duyệt bảng liều này. Đối chiếu nhãn thuốc trước khi kê đơn.'));
+  out.replaceChildren(...nodes);
+}
+
+form.addEventListener('input', e => { if (e.target !== input) render(); });
+form.addEventListener('focusout', e => { if (e.target.id) { touched.add(e.target.id); render(); } });
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('reset', () => {
+  drug = null;
+  touched.clear();
+  $('regimen-field').hidden = true;
+  $('drug-error').textContent = '';
+  setTimeout(() => { render(); scrollTo(0, 0); });
+});
+
+/* ---------- Bảng liều để thẩm định ---------- */
+function renderTable() {
+  const head = REVIEWED_BY
+    ? el('p', {}, `Bảng liều do ${REVIEWED_BY} duyệt.`)
+    : el('p', { class: 'alert' }, 'Dược sĩ lâm sàng chưa duyệt bảng liều này. So từng dòng với nhãn thuốc trước khi dùng cho người bệnh.');
+  const sheet = d => {
+    const m = METRICS[d.metric];
+    return el('details', { class: 'sheet' },
+      el('summary', {}, d.name),
+      el('p', { class: 'source' }, `Chỉnh theo ${m.name}, ${m.unit}`),
+      ...d.regimens.flatMap(r => [
+        el('h3', {}, r.name),
+        el('p', { class: 'note' }, `Liều thường: ${r.usual}`),
+        el('table', {}, ...r.tiers.map((t, i) => el('tr', {},
+          el('th', { scope: 'row' }, tierLabel(r.tiers, i)),
+          el('td', { class: t.kind }, t.dose)))),
+        r.note ? el('p', { class: 'note' }, r.note) : null,
+      ].filter(Boolean)),
+      d.note ? el('p', { class: 'note' }, d.note) : null,
+      sourceLine(d),
+      el('p', { class: 'quote' }, 'Nguyên văn trên nhãn: ', el('q', { lang: 'en' }, d.quote)));
+  };
+  $('view-table').replaceChildren(head, ...GROUPS.flatMap(g => [el('h2', {}, g.name), ...g.drugs.map(sheet)]));
+}
+
+for (const b of document.querySelectorAll('.tabs button')) {
+  b.addEventListener('click', () => {
+    for (const o of document.querySelectorAll('.tabs button')) o.toggleAttribute('aria-current', o === b);
+    b.setAttribute('aria-current', 'page');
+    for (const v of ['calc', 'table']) $(`view-${v}`).hidden = v !== b.dataset.view;
+    scrollTo(0, 0);
+  });
+}
+
+addEventListener('beforeprint', () => { for (const d of document.querySelectorAll('.sheet')) d.open = true; });
+
+renderTable();
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
