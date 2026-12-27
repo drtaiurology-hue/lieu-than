@@ -183,7 +183,8 @@ function valueRows(r, metric) {
 
 function sourceLine({ key, source }) {
   return el('p', { class: 'source' }, 'Nguồn: ',
-    el('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.title), `, ${source.section}, ${key === 'fda' ? 'bản ' : ''}${source.date}.`);
+    el('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.title), `, ${source.section}, ${key === 'fda' ? 'bản ' : ''}${source.date}.`,
+    key === 'nm' ? el('strong', {}, ' Tài liệu này đã có bản mới duyệt 4/2026, nhiều liều đã đổi. Liên kết mở bản mới, nên số trang không khớp.') : null);
 }
 
 // Liều khi lọc máu, chỉ có ở nguồn Nebraska Medicine.

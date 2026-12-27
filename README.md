@@ -4,7 +4,7 @@
 
 Có hai nguồn liều, không trộn số liệu với nhau:
 - **Nhãn FDA** (DailyMed): 100 thuốc.
-- **Nebraska Medicine**, Renal Dosage Adjustment Guidelines for Antimicrobials, duyệt 11/2021: 134 mục, có liều thận nhân tạo và lọc màng bụng khi tài liệu nêu.
+- **Nebraska Medicine**, Renal Dosage Adjustment Guidelines for Antimicrobials, duyệt 11/2021: 134 mục, có liều thận nhân tạo và lọc màng bụng khi tài liệu nêu. Đã có bản mới duyệt 4/2026 với nhiều liều thay đổi, chưa nạp.
 
 Thuốc có ở cả hai nguồn (47 thuốc) thì chọn nguồn ở ô "Nguồn liều".
 

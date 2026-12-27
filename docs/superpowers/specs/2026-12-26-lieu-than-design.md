@@ -52,3 +52,5 @@ Chỗ tài liệu in thiếu hoặc lỗi, để trống và ghi rõ, không t�
 Người làm tự diễn giải, cần dược sĩ lâm sàng xem lại: "ESRD" của ceftaroline là ClCr < 15; dòng "0" của colistin áp cho ClCr < 5; khối nạc của ethambutol và pyrazinamide lấy bằng cân nặng lý tưởng (hoặc thực nếu thấp hơn); amoxicillin dùng 500 mg khi ClCr từ 30 trở xuống; liều lọc máu của acyclovir và cefuroxime chỉ áp cho đường tĩnh mạch.
 
 Không nạp: liều trẻ em.
+
+Bản hiện hành của tài liệu (duyệt 4/2026, 71 trang) đã đổi nhiều liều và chưa được nạp. Ứng dụng ghi rõ điều này cạnh nguồn của mọi liều lấy từ bản 11/2021.

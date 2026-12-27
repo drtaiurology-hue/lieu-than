@@ -94,7 +94,7 @@ const server = http.createServer((q, s) => {
   assert.ok(await page.locator('#source-field').isVisible());
   await page.getByLabel('Nebraska Medicine', { exact: true }).click();
   t = await result();
-  assert.ok(t.includes('750 mg mỗi 48 giờ') && t.includes('ClCr theo Nebraska Medicine') && t.includes('trang 17, duyệt 11/2021') && !t.includes('Nhãn FDA'), t);
+  assert.ok(t.includes('750 mg mỗi 48 giờ') && t.includes('ClCr theo Nebraska Medicine') && t.includes('trang 17, duyệt 11/2021') && t.includes('đã có bản mới duyệt 4/2026') && !t.includes('Nhãn FDA'), t);
   await shot('9-nebraska');
   await pick('macrobid', /Nitrofurantoin/);
   t = await result();
