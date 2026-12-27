@@ -39,18 +39,21 @@ Không đưa vào: streptomycin (nhãn không có liều theo mức suy thận b
 
 ## Bổ sung nguồn Nebraska Medicine (27/12/2026)
 
-Nạp phần người lớn của "Renal Dosage Adjustment Guidelines for Antimicrobials" (Nebraska Medicine, duyệt 11/2021, 34 trang): 134 mục, 47 thuốc trùng với nhãn FDA và 87 thuốc mới.
+Nạp phần người lớn của "Renal Dosage Adjustment Guidelines for Antimicrobials" (Nebraska Medicine, duyệt 4/2026, 71 trang): 137 mục, 50 thuốc trùng với nhãn FDA và 87 thuốc chỉ có ở nguồn này. Bản này thay hoàn toàn bản 11/2021.
 
 - Hai nguồn đứng riêng, người dùng chọn. Mặc định là nhãn FDA. Không trộn số liệu.
 - Khi một nguồn cho liều mà nguồn kia ghi không dùng ở cùng mức chức năng thận, ứng dụng cảnh báo.
+- Thuốc không có bảng liều FDA trong ứng dụng nhưng nhãn FDA hạn chế khi suy thận còn tài liệu này thì không (Triumeq, abacavir/lamivudine, Trizivir, Dovato, ribavirin, voriconazole và posaconazole tĩnh mạch): cảnh báo kèm liên kết đến nhãn.
 - ClCr theo quy tắc của tài liệu: cân nặng thực nếu thấp hơn lý tưởng, hiệu chỉnh hệ số 0,4 nếu vượt 120% lý tưởng, còn lại dùng lý tưởng. Foscarnet dùng mL/phút/kg.
-- Lọc máu: hiện liều thận nhân tạo và lọc màng bụng khi tài liệu nêu. Không có CRRT.
+- Lọc máu: hiện liều thận nhân tạo và lọc màng bụng khi tài liệu nêu. Tài liệu có hướng dẫn CRRT riêng, chưa nạp.
 - Phần trăm trong tài liệu là phần của liều thường được dùng.
+- Dấu < và > có gạch chân trong tệp PDF nghĩa là ≤ và ≥; công cụ trích chữ thường làm mất gạch chân nên phải kiểm riêng.
+- Mốc nằm trong hai khoảng liền nhau, hoặc lọt giữa hai khoảng số nguyên, xếp vào bậc ClCr thấp hơn.
 
-Chỗ tài liệu in thiếu hoặc lỗi, để trống và ghi rõ, không tự sửa: imipenem (Phụ lục A không có trong tệp, chỉ dùng nhãn FDA); amikacin liều truyền thống khi ClCr < 10 (in "7.5 mg" không có "/kg"); emtricitabine viên khi ClCr > 20 đến < 30; oseltamivir và peramivir khi ClCr < 10 mà không lọc máu.
+Thuốc có ở bản 11/2021 nhưng không còn ở bản 4/2026: cefotaxime, delafloxacin, amantadine (còn nhãn FDA trong ứng dụng); dicloxacillin, moxifloxacin, oritavancin, erythromycin, chloramphenicol, rimantadine, didanosine, indinavir (bỏ khỏi danh mục).
 
-Người làm tự diễn giải, cần dược sĩ lâm sàng xem lại: "ESRD" của ceftaroline là ClCr < 15; dòng "0" của colistin áp cho ClCr < 5; khối nạc của ethambutol và pyrazinamide lấy bằng cân nặng lý tưởng (hoặc thực nếu thấp hơn); amoxicillin dùng 500 mg khi ClCr từ 30 trở xuống; liều lọc máu của acyclovir và cefuroxime chỉ áp cho đường tĩnh mạch.
+Chỗ tài liệu thiếu hoặc lỗi, để trống và ghi rõ, không tự sửa: emtricitabine khi ClCr > 20 đến < 30 (in "15-20"); ampicillin/sulbactam liều Acinetobacter và CRAB khi ClCr < 30; imipenem trị Mycobacteria không lao; ceftolozane/tazobactam khi ClCr < 15 và peramivir khi ClCr < 10 mà không lọc máu.
+
+Người làm tự diễn giải, cần dược sĩ lâm sàng xem lại: "ESRD" của maribavir là ClCr < 15; "severe renal impairment" của artemether/lumefantrine là ClCr < 30; dòng "0" của colistin áp cho ClCr < 5; khối nạc của ethambutol và pyrazinamide lấy bằng cân nặng lý tưởng (hoặc thực nếu thấp hơn); liều lọc máu của acyclovir và cefuroxime chỉ áp cho đường tĩnh mạch; ciprofloxacin tĩnh mạch liều mỗi 8 giờ khi lọc máu là 400 mg mỗi 24 giờ; ribavirin 15 đến 20 mg/kg là tổng liều mỗi ngày; phần trăm của TMP/SMX đổi ra số cụ thể cho từng chỉ định, kể cả dự phòng; bậc theo ClCr của amikacin chỉ áp cho liều 15 và 20 mg/kg.
 
 Không nạp: liều trẻ em.
-
-Bản hiện hành của tài liệu (duyệt 4/2026, 71 trang) đã đổi nhiều liều và chưa được nạp. Ứng dụng ghi rõ điều này cạnh nguồn của mọi liều lấy từ bản 11/2021.

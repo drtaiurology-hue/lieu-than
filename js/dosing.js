@@ -27,6 +27,9 @@ export function conflicting(guides, guide, tier, r) {
   return guides.find(g => g !== guide && g.regimens.every(x => pickTier(x.tiers, r[g.metric], digitsOf(g.metric)).kind === 'avoid')) ?? null;
 }
 
+// Nhãn FDA hạn chế thuốc ở mức chức năng thận này trong khi bậc đang chọn vẫn cho liều.
+export const exceedsLimit = ({ fdaLimit }, tier, r) => !!fdaLimit && tier.kind !== 'avoid' && tier.kind !== 'nodata' && round1(r[fdaLimit.metric]) < fdaLimit.below;
+
 // Cân nặng tính liều mg/kg. Mặc định là cân nặng thực, trừ khi nhãn thuốc quy định khác.
 export function doseWeight(guide, { ibw, bmi }, weight) {
   const adjusted = { kg: ibw + 0.4 * (weight - ibw), type: 'adjusted' };

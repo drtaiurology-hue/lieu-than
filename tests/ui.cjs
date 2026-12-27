@@ -94,12 +94,18 @@ const server = http.createServer((q, s) => {
   assert.ok(await page.locator('#source-field').isVisible());
   await page.getByLabel('Nebraska Medicine', { exact: true }).click();
   t = await result();
-  assert.ok(t.includes('750 mg mỗi 48 giờ') && t.includes('ClCr theo Nebraska Medicine') && t.includes('trang 17, duyệt 11/2021') && t.includes('đã có bản mới duyệt 4/2026') && !t.includes('Nhãn FDA'), t);
+  assert.ok(t.includes('750 mg mỗi 48 giờ') && t.includes('ClCr theo Nebraska Medicine') && t.includes('trang 38, duyệt 4/2026') && !t.includes('bản mới') && !t.includes('Nhãn FDA'), t);
   await shot('9-nebraska');
   await pick('macrobid', /Nitrofurantoin/);
   t = await result();
-  assert.ok(t.includes('50 đến 100 mg mỗi 12 giờ') && t.includes('Nhãn FDA ghi không dùng thuốc này'), t);
+  assert.ok(t.includes('100 mg mỗi 12 giờ') && t.includes('Nhãn FDA ghi không dùng thuốc này'), t);
   await shot('10-hai-nguon-trai-nhau');
+  await pick('trizivir', /Trizivir/);
+  t = await result();
+  assert.ok(t.includes('1 viên mỗi 12 giờ') && t.includes('Nhãn FDA không khuyến cáo khi ClCr dưới 50') && t.includes('bản 31/10/2023'), t);
+  await shot('13-nhan-fda-han-che');
+  await pick('triumeq', /Triumeq/);
+  assert.ok(!(await result()).includes('Nhãn FDA'));                          // ClCr 35 chưa dưới mốc 30
   await pick('foscavir', /Foscarnet/);
   assert.equal(await page.locator('#source-field').isVisible(), false);      // chỉ có một nguồn
   t = await result();
@@ -108,7 +114,7 @@ const server = http.createServer((q, s) => {
   await pick('meropenem', /^Meropenem \(/);
   await page.getByLabel('Lọc máu', { exact: true }).click();
   t = await result();
-  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('500 mg mỗi 24 giờ, ngày lọc cho sau buổi lọc') && t.includes('Lọc màng bụng (CAPD)'), t);
+  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('500 mg mỗi 24 giờ, ngày lọc cho sau buổi lọc') && t.includes('Lọc màng bụng (PD)'), t);
   await shot('12-loc-mau');
   await page.getByLabel('Nhãn FDA', { exact: true }).click();
   t = await result();
@@ -130,7 +136,7 @@ const server = http.createServer((q, s) => {
 
   // Mất mạng: mở lại vẫn chạy
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v3')).keys()).length >= 18);
+  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v4')).keys()).length >= 18);
   await page.reload();
   await ctx.setOffline(true);
   await new Promise(r => { server.close(r); server.closeAllConnections(); });

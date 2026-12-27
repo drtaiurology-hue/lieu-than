@@ -1,81 +1,105 @@
-# thuốc|phác đồ|ClCr=liều|...  Nguồn Nebraska Medicine 11/2021, viết từ bảng trong tệp PDF, gồm hai phía của ngưỡng.
-amoxicillin|d500|30.1=500 mg mỗi 8 giờ hoặc 875 mg mỗi 12 giờ|30=500 mg mỗi 12 giờ|9.9=500 mg mỗi 24 giờ
-amoxclav|d875|30=500/125 mg mỗi 12 giờ|9.9=500/125 mg mỗi 24 giờ
-amoxclav|xr|30=2000/125 mg mỗi 12 giờ|29.9=avoid
-ampicillin|std|50.1=1 đến 2 g mỗi 4 đến 6 giờ|50=1 đến 2 g mỗi 8 giờ|29.9=1 đến 2 g mỗi 12 giờ
-ampsulb|std|50=1,5 đến 3 g mỗi 8 giờ|29=1,5 đến 3 g mỗi 12 giờ|14.9=1,5 đến 3 g mỗi 24 giờ
+# thuốc|phác đồ|ClCr=liều|...  Nguồn Nebraska Medicine 4/2026, viết từ bảng trong tệp PDF, gồm hai phía của ngưỡng.
+amoxicillin|std|30.1=875 mg mỗi 12 giờ hoặc 500 mg mỗi 8 giờ|30=500 mg mỗi 12 giờ|9.9=500 mg mỗi 24 giờ
+amoxicillin|high|30=1000 mg mỗi 12 giờ|9.9=500 mg mỗi 12 giờ
+amoxclav|std|30=500/125 mg mỗi 12 giờ|9.9=500/125 mg mỗi 24 giờ
+amoxclav|high|30.1=875/125 mg x 3 lần/ngày|30=875/125 mg mỗi 12 giờ|9.9=875/125 mg mỗi 24 giờ
+ampicillin|cns|50=2 g mỗi 4 giờ|49=2 g mỗi 6 giờ|29=2 g mỗi 8 giờ|14.9=2 g mỗi 12 giờ
+ampicillin|std|130.1=Cân nhắc 2 g mỗi 4 giờ|130=2 g mỗi 6 giờ|49=2 g mỗi 8 giờ|29=2 g mỗi 12 giờ|14.9=2 g mỗi 24 giờ
+ampsulb|std|30=1,5 đến 3 g mỗi 6 giờ|29=1,5 đến 3 g mỗi 12 giờ|14.9=1,5 đến 3 g mỗi 24 giờ
+ampsulb|crab|30=9 g mỗi 8 giờ, truyền trong 4 giờ|29=nodata
 piptazo|ext|20=4,5 g mỗi 8 giờ, truyền trong 4 giờ|19.9=4,5 g mỗi 12 giờ, truyền trong 4 giờ
-piptazo|trad|40.1=3,375 g mỗi 6 giờ hoặc 4,5 g mỗi 8 giờ|40=2,25 g mỗi 6 giờ|19.9=2,25 g mỗi 8 giờ
-piptazo|pseudo|40=3,375 g mỗi 6 giờ|19.9=2,25 g mỗi 6 giờ
 peng|std|50=1,5 đến 3 triệu đơn vị (75% liều thường) mỗi 4 giờ|9.9=2 đến 4 triệu đơn vị mỗi 8 giờ
-cephalexin|std|90.1=500 mg mỗi 6 giờ|50=500 mg mỗi 8 giờ|49.9=500 mg mỗi 12 giờ
-cefuroxime|std|5=250 đến 500 mg mỗi 12 giờ
+cephalexin|std|30.1=500 mg mỗi 6 giờ hoặc 1000 mg mỗi 8 giờ|30=500 mg mỗi 8 giờ hoặc 1000 mg mỗi 12 giờ|14.9=500 mg mỗi 12 giờ hoặc 1000 mg mỗi 24 giờ
+cephalexin|uti|15=500 mg mỗi 12 giờ|14.9=500 mg mỗi 24 giờ
+cefadroxil|comp|40.1=1000 mg mỗi 12 giờ|40=500 mg mỗi 12 giờ|19.9=500 mg mỗi 24 giờ
+cefadroxil|unc|40=500 mg mỗi 24 giờ|19.9=500 mg mỗi 48 giờ
+cefdinir|std|30=300 mg mỗi 12 giờ|29.9=300 mg mỗi 24 giờ
+cefpodoxime|cuti|30=200 mg mỗi 12 giờ|29.9=200 mg mỗi 24 giờ
+cefuroxime|std|30.1=500 mg mỗi 12 giờ|30=250 mg mỗi 12 giờ|9=250 mg mỗi 24 giờ
+cefuroxime|comp|30=500 mg mỗi 12 giờ|9=500 mg mỗi 24 giờ
 cefuroximeiv|std|20.1=1,5 g mỗi 8 giờ|20=1,5 g mỗi 12 giờ|9=1,5 g mỗi 24 giờ
-cefazolin|d2|30=2 g mỗi 12 giờ|9.9=1 đến 2 g mỗi 24 giờ
-cefoxitin|entero|30.1=2 g mỗi 6 giờ|10=2 g mỗi 12 giờ|9=2 g mỗi 24 giờ
-cefotaxime|std|50=1 đến 2 g mỗi 12 giờ|9.9=1 đến 2 g mỗi 24 giờ
-ceftazidime|pseudo|30.1=2 g mỗi 8 giờ|30=2 g mỗi 12 giờ|9.9=1 g mỗi 24 giờ
+cefazolin|std|130.1=Nhiễm khuẩn toàn thân: cân nhắc 2 g mỗi 6 giờ|130=2 g mỗi 8 giờ|30=2 g mỗi 12 giờ|9.9=1 g mỗi 24 giờ
+cefazolin|uti|30=1 g mỗi 12 giờ|9.9=1 g mỗi 24 giờ
+cefoxitin|std|50.1=2 g mỗi 6 giờ|50=2 g mỗi 8 giờ|30=2 g mỗi 12 giờ|9=1 g mỗi 24 giờ
+ceftazidime|std|50.1=2 g mỗi 8 giờ|50=2 g mỗi 12 giờ|30=2 g mỗi 24 giờ|16=2 g mỗi 24 giờ|15=1 g mỗi 24 giờ
 cefepime|std|50.1=1 g mỗi 6 giờ|50=1 g mỗi 8 giờ|29.9=1 g mỗi 12 giờ|9.9=1 g mỗi 24 giờ
-cefepime|fn|50.1=2 g mỗi 8 giờ|30=2 g mỗi 12 giờ|29=1 g mỗi 12 giờ|9.9=1 g mỗi 24 giờ
-ceftaroline|salvage|50=400 mg mỗi 8 giờ|30=400 mg mỗi 12 giờ|14.9=300 mg mỗi 12 giờ
+cefepime|fn|60.1=2 g mỗi 8 giờ|60=2 g mỗi 12 giờ|29=1 g mỗi 12 giờ|9.9=1 g mỗi 24 giờ
+cefiderocol|std|120.1=2 g mỗi 6 giờ|120=2 g mỗi 8 giờ|59.9=1,5 g mỗi 8 giờ|29=1 g mỗi 8 giờ|14.9=750 mg mỗi 12 giờ
+ceftaroline|std|50=400 mg mỗi 12 giờ|30=300 mg mỗi 12 giờ|14.9=200 mg mỗi 12 giờ
+ceftaroline|salvage|50=400 mg mỗi 8 giờ|30=300 mg mỗi 8 giờ|14.9=200 mg mỗi 8 giờ
 ceftolozane|hap|50=1500 mg mỗi 8 giờ|15=750 mg mỗi 8 giờ|14.9=nodata
 ceftazavi|std|31=1,25 g mỗi 8 giờ|30=0,94 g mỗi 12 giờ|15=0,94 g mỗi 24 giờ|5=0,94 g mỗi 48 giờ
 ertapenem|std|30=1 g mỗi 24 giờ|29.9=500 mg mỗi 24 giờ
 meropenem|std|50=500 mg mỗi 6 giờ|49.9=500 mg mỗi 8 giờ|24.9=500 mg mỗi 12 giờ|9.9=500 mg mỗi 24 giờ
-meropenem|uti|25=500 mg mỗi 12 giờ|24=250 mg mỗi 12 giờ|9=500 mg mỗi 24 giờ
 meropenem|cns|49=2 g mỗi 12 giờ|10=1 g mỗi 12 giờ|9=1 g mỗi 24 giờ
-aztreonam|severe|30.1=2 g mỗi 8 giờ|30=2 g mỗi 12 giờ|9.9=2 g mỗi 24 giờ
+imipenem|std|60=500 mg mỗi 6 giờ|59.9=250 mg mỗi 6 giờ hoặc 500 mg mỗi 8 giờ|29.9=250 mg mỗi 8 giờ hoặc 500 mg mỗi 12 giờ|14.9=avoid
+imipenem|ntm|59=nodata|14=avoid
+aztreonam|std|30.1=2 g mỗi 8 giờ|30=2 g mỗi 12 giờ|9.9=2 g mỗi 24 giờ
 ciprofloxacin|std|30=250 đến 750 mg mỗi 12 giờ|29.9=250 đến 750 mg mỗi 24 giờ
 ciproiv|q8|29.9=400 mg mỗi 12 giờ
+ciproiv|q12|29.9=400 mg mỗi 24 giờ
 levofloxacin|d750|50=750 mg mỗi 24 giờ|49.9=750 mg mỗi 48 giờ|19.9=750 mg liều đầu, sau đó 500 mg mỗi 48 giờ
 levofloxacin|d500|20=500 mg liều đầu, sau đó 250 mg mỗi 24 giờ|19=500 mg liều đầu, sau đó 250 mg mỗi 48 giờ
 levofloxacin|d250|20.1=250 mg mỗi 24 giờ|20=250 mg mỗi 48 giờ
-delafloxacin|iv|30=200 mg mỗi 12 giờ|14.9=avoid
-delafloxacin|po|15=450 mg mỗi 12 giờ|14.9=avoid
-gentamicin|trad|90.1=1,5 đến 2,5 mg/kg mỗi 8 giờ|50=0,45 đến 1,75 mg/kg (30 đến 70% liều thường) mỗi 12 giờ
-amikacin|trad|90=Cân nhắc giảm 20 đến 25%, còn 12 mg/kg/ngày|50=7,5 mg/kg mỗi 24 giờ|30=5 mg/kg mỗi 24 giờ|9.9=nodata
-colistimethate|std|90=Liều nạp 300 mg, sau 12 giờ duy trì 180 mg mỗi 12 giờ|89.9=Liều nạp 300 mg, sau đó 170 mg mỗi 12 giờ|69.9=Liều nạp 300 mg, sau 24 giờ duy trì 275 mg/ngày chia mỗi 12 giờ|35=Liều nạp 300 mg, sau 24 giờ duy trì 195 mg/ngày chia mỗi 12 giờ (có thể dùng một lần mỗi ngày)
+gentamicin|syn|90.1=1 mg/kg mỗi 8 giờ|90=1 mg/kg mỗi 12 giờ|50=1 mg/kg mỗi 24 giờ|9.9=1 mg/kg mỗi 48 giờ
+tobramycin|trad|90.1=1,5 đến 2,5 mg/kg mỗi 8 giờ|50=0,45 đến 1,75 mg/kg (30 đến 70% liều thường) mỗi 12 giờ
+amikacin|ext15|90.1=15 mg/kg mỗi 24 giờ|90=Cân nhắc giảm 20 đến 25%, còn 12 mg/kg mỗi 24 giờ|50=7,5 mg/kg mỗi 24 giờ|30=5 mg/kg mỗi 24 giờ|9.9=7,5 mg/kg mỗi 48 giờ
+amikacin|ext20|90=Cân nhắc giảm 20 đến 25%, còn 15 mg/kg mỗi 24 giờ|50=7,5 mg/kg mỗi 24 giờ
+colistimethate|std|90=Liều nạp 300 mg, sau 12 giờ duy trì 180 mg mỗi 12 giờ|89.9=Liều nạp 300 mg, sau 12 giờ duy trì 170 mg mỗi 12 giờ|69.9=Liều nạp 300 mg, sau 24 giờ duy trì 275 mg/ngày chia mỗi 12 giờ|35=Liều nạp 300 mg, sau 24 giờ duy trì 195 mg/ngày chia mỗi 12 giờ (có thể dùng một lần mỗi ngày)
+vancomycin|std|14.9=Đo nồng độ thuốc trong máu để quyết định thời điểm dùng liều
 telavancin|std|50=7,5 mg/kg mỗi 24 giờ|29.9=10 mg/kg mỗi 48 giờ|9.9=nodata
-dalbavancin|one|29.9=1125 mg, một liều
-daptomycin|bsi|30=6 mg/kg mỗi 24 giờ|29.9=6 mg/kg mỗi 48 giờ
-tmpsmx|uti|30=160/800 mg mỗi 12 giờ|29.9=Tổng 160/800 mg mỗi ngày (50% liều thường), chia mỗi 12 đến 24 giờ
-tmpsmx|pcp|30.1=15 mg/kg/ngày, chia mỗi 6 đến 8 giờ|14.9=7,5 mg/kg/ngày (50% liều thường), chia mỗi 12 giờ
-nitrofurantoin|uti|30=50 đến 100 mg mỗi 12 giờ|29.9=avoid
-clarithromycin|std|29.9=250 đến 500 mg (50% liều thường) mỗi 12 giờ
-fosfomycin|comp|50=3 g mỗi 48 giờ|49.9=3 g mỗi 72 giờ
-erythromycin|iv|9.9=7,5 đến 10 mg/kg/ngày (50% liều thường), chia mỗi 6 đến 8 giờ
-ethambutol|std|30=15 đến 20 mg/kg mỗi 24 giờ, tối đa 2,4 g|29.9=20 đến 25 mg/kg x 3 lần/tuần
+dalbavancin|one|30=1500 mg, một liều|29.9=1125 mg, một liều
+daptomycin|bsi|30=6 đến 8 mg/kg mỗi 24 giờ|29.9=6 đến 8 mg/kg mỗi 48 giờ
+daptomycin|high|29.9=10 đến 12 mg/kg mỗi 48 giờ
+tmpsmx|uti|30.1=160/800 mg mỗi 12 giờ|30=160/800 mg/ngày (50% liều thường), chia mỗi 12 đến 24 giờ|14.9=80/400 đến 160/800 mg/ngày (25 đến 50% liều thường)
+tmpsmx|sys|30=4 đến 5 mg/kg/ngày (50% liều thường), chia mỗi 12 đến 24 giờ|14.9=2 đến 5 mg/kg/ngày (25 đến 50% liều thường)
+tmpsmx|pcp|30.1=10 đến 15 mg/kg/ngày, chia mỗi 8 đến 12 giờ|30=5 đến 7,5 mg/kg/ngày (50% liều thường), chia mỗi 12 đến 24 giờ|14.9=2,5 đến 7,5 mg/kg/ngày (25 đến 50% liều thường)
+nitrofurantoin|uti|30=100 mg mỗi 12 giờ (dạng phóng thích kéo dài), hoặc 50 mg mỗi 6 giờ qua ống thông (dạng phóng thích nhanh)|29.9=avoid
+clarithromycin|std|29.9=250 mg (50% liều thường) mỗi 12 giờ
+metronidazole|std|10=500 mg mỗi 12 giờ|9.9=Cân nhắc 250 mg (50% liều thường) mỗi 12 giờ nếu điều trị trên 14 ngày
+fosfomycin|comp|50=3 g mỗi 48 giờ, 3 liều|49.9=3 g mỗi 72 giờ
+ethambutol|std|30=15 đến 20 mg/kg mỗi 24 giờ, tối đa 2,4 g|29.9=15 đến 25 mg/kg x 3 lần/tuần
 pyrazinamide|std|29.9=25 đến 35 mg/kg x 3 lần/tuần
 acyclovir|d800|25.1=800 mg x 5 lần/ngày|25=800 mg mỗi 8 giờ|10=800 mg mỗi 12 giờ
 acyclovir|q12|10=200 mg mỗi 12 giờ
 acycloviriv|cns|50=10 mg/kg mỗi 12 giờ|24=10 mg/kg mỗi 24 giờ|9.9=5 đến 6,2 mg/kg mỗi 24 giờ
-valacyclovir|1gq8|50=1 g mỗi 8 giờ|49.9=1 g mỗi 12 giờ|29=1 g mỗi 24 giờ|9=500 mg mỗi 24 giờ
-valacyclovir|500q24|30=500 mg mỗi 24 giờ|29=500 mg mỗi 48 giờ
-famciclovir|zoster|60=500 mg mỗi 8 giờ|59=500 mg mỗi 12 giờ|39=500 mg mỗi 24 giờ|19=250 mg (50% liều thường) mỗi 24 giờ
+valacyclovir|zoster|50=1 g mỗi 8 giờ|49.9=1 g mỗi 12 giờ|29=1 g mỗi 24 giờ|9=500 mg mỗi 24 giờ
+valacyclovir|hsv|30=1 g mỗi 12 giờ|29=1 g mỗi 24 giờ|9=500 mg mỗi 24 giờ
+valacyclovir|day|49=1 g mỗi 12 giờ x 2 liều|29=500 mg mỗi 12 giờ x 2 liều|9=500 mg, một liều
+valacyclovir|ppx|30=500 mg mỗi 12 giờ|29=500 mg mỗi 24 giờ
+famciclovir|zoster|60=500 mg mỗi 8 giờ|59=500 mg mỗi 12 giờ|39=500 mg mỗi 24 giờ|19=250 mg mỗi 24 giờ
+famciclovir|hsv|40=500 mg mỗi 12 giờ|39=500 mg mỗi 24 giờ|19=250 mg mỗi 24 giờ
 ganciclovir|ind|70=5 mg/kg mỗi 12 giờ|69=2,5 mg/kg mỗi 12 giờ|49=2,5 mg/kg mỗi 24 giờ|24=1,25 mg/kg mỗi 24 giờ|9=1,25 mg/kg x 3 lần/tuần
+ganciclovir|resist|69=5 mg/kg mỗi 12 giờ|49=5 mg/kg mỗi 24 giờ|24=2,5 mg/kg mỗi 24 giờ|9=1,25 mg/kg mỗi 24 giờ
 ganciclovir|main|49=1,25 mg/kg mỗi 24 giờ|9=0,625 mg/kg x 3 lần/tuần
-valganciclovir|ind|59=450 mg mỗi 12 giờ|39=450 mg mỗi 24 giờ|24=450 mg mỗi 48 giờ|9.9=avoid
-valganciclovir|ppx|40=450 mg mỗi 24 giờ|39=450 mg mỗi 48 giờ|10=450 mg x 2 lần/tuần
-oseltamivir|tx|60=30 mg mỗi 12 giờ|30=30 mg mỗi 24 giờ|10=nodata
+valganciclovir|ind|59=450 mg mỗi 12 giờ|39=450 mg mỗi 24 giờ|24=450 mg mỗi 48 giờ|9.9=200 mg x 3 lần/tuần
+valganciclovir|main|59=450 mg mỗi 24 giờ|24=450 mg x 2 lần/tuần|9.9=100 mg x 3 lần/tuần
+valganciclovir|ppx|40=450 mg mỗi 24 giờ|39=450 mg mỗi 48 giờ|10=450 mg x 2 lần/tuần|9.9=50 đến 100 mg x 3 lần/tuần
+oseltamivir|tx|60=75 mg mỗi 12 giờ|59.9=75 mg liều đầu, sau đó 30 mg mỗi 12 giờ|30=30 mg mỗi 24 giờ|10=30 mg mỗi 48 giờ
+oseltamivir|ppx|59=30 mg mỗi 24 giờ|30=30 mg cách ngày|10=30 mg mỗi tuần một lần
 peramivir|one|50=600 mg, một liều|49=200 mg, một liều|29=100 mg, một liều|9=nodata
-amantadine|std|50=200 mg ngày đầu, sau đó 100 mg mỗi ngày|29=200 mg ngày đầu, sau đó 100 mg cách ngày|14=200 mg mỗi 7 ngày
+paxlovid|covid|60=300 mg nirmatrelvir và 100 mg ritonavir mỗi 12 giờ|59=150 mg nirmatrelvir và 100 mg ritonavir mỗi 12 giờ
+letermovir|po|10.1=480 mg mỗi 24 giờ|10=nodata
+letermovir|iv|50=480 mg mỗi 24 giờ|10=nodata
+maribavir|std|15=400 mg mỗi 12 giờ|14.9=nodata
 foscarnet|hsv|1.41=40 mg/kg mỗi 8 giờ|1.4=30 mg/kg mỗi 8 giờ|1.0=35 mg/kg mỗi 12 giờ|0.8=25 mg/kg mỗi 12 giờ|0.6=40 mg/kg mỗi 24 giờ|0.5=35 mg/kg mỗi 24 giờ|0.39=avoid
+foscarnet|ind|1.41=90 mg/kg mỗi 12 giờ|1.4=70 mg/kg mỗi 12 giờ|1.0=50 mg/kg mỗi 12 giờ|0.8=80 mg/kg mỗi 24 giờ|0.6=60 mg/kg mỗi 24 giờ|0.4=50 mg/kg mỗi 24 giờ
 foscarnet|main|0.55=60 đến 80 mg/kg mỗi 48 giờ|0.4=50 đến 65 mg/kg mỗi 48 giờ
-fluconazole|invasive|29.9=800 mg (12 mg/kg) liều đầu, sau đó 200 mg (3 mg/kg) mỗi 24 giờ
-flucytosine|std|50=12,5 đến 37,5 mg/kg mỗi 12 đến 24 giờ|9.9=12,5 đến 37,5 mg/kg mỗi 24 giờ
+fluconazole|invasive|50.1=800 mg (12 mg/kg) liều đầu, sau đó 400 mg (6 mg/kg) mỗi 24 giờ|50=800 mg (12 mg/kg) liều đầu, sau đó 200 mg (3 mg/kg) mỗi 24 giờ
+fluconazole|cns|50=800 mg (12 mg/kg) liều đầu, sau đó 400 mg (6 mg/kg) mỗi 24 giờ
+fluconazole|oro|50=50 mg (50% liều thường) mỗi 24 giờ
+flucytosine|std|40.1=25 mg/kg mỗi 6 giờ|40=25 mg/kg mỗi 12 giờ|20=25 mg/kg mỗi 24 giờ|9.9=25 mg/kg mỗi 48 giờ
+ribavirin|rsv|50=200 mg mỗi 8 giờ|30=200 mg mỗi 24 giờ|9.9=avoid
 tenofovir|std|49=300 mg mỗi 48 giờ|29=300 mg x 2 lần/tuần|9=nodata
+taf|std|15=25 mg mỗi 24 giờ|14.9=avoid
 tdfftc|std|49=1 viên mỗi 48 giờ|29=avoid
 emtricitabine|cap|49=200 mg mỗi 48 giờ|25=nodata|20=200 mg mỗi 72 giờ|14=200 mg mỗi 96 giờ
-lamivudine|std|49=150 mg mỗi 24 giờ|29=150 mg liều đầu, sau đó 100 mg mỗi 24 giờ|14=150 mg liều đầu, sau đó 50 mg mỗi 24 giờ|4.9=150 mg liều đầu, sau đó 25 mg mỗi 24 giờ
+lamivudine|std|5=300 mg mỗi 24 giờ hoặc 150 mg mỗi 12 giờ|4.9=150 mg mỗi 24 giờ
 zidovudine|po|15=300 mg mỗi 12 giờ hoặc 200 mg mỗi 8 giờ|14.9=300 mg mỗi 24 giờ hoặc 100 mg mỗi 8 giờ
 stavudine|w60|50=20 mg (50% liều thường) mỗi 12 giờ|25=20 mg (50% liều thường) mỗi 24 giờ|9=nodata
-didanosine|w60|59=200 mg mỗi 24 giờ|29=125 mg mỗi 24 giờ
-didanosine|u60|59=125 mg mỗi 24 giờ|9=75 mg mỗi 24 giờ, dạng dung dịch uống
 nevirapine|std|19.9=nodata
 maraviroc|inh|30=150 mg mỗi 12 giờ|29=avoid
-ribavirin|std|49.9=avoid
-triumeq|std|50=1 viên mỗi 24 giờ|49.9=avoid
 biktarvy|std|30=1 viên mỗi 24 giờ|29.9=avoid
+combivir|std|50=1 viên mỗi 12 giờ|49.9=avoid
 stribild|start|70=1 viên mỗi 24 giờ|69.9=avoid
 stribild|on|50=1 viên mỗi 24 giờ|49.9=avoid
-evotaz|tdf|69.9=avoid

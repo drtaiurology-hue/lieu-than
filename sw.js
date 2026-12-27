@@ -1,5 +1,5 @@
 // Ưu tiên bản mới trên mạng để sửa đổi về liều đến máy ngay; mất mạng hoặc mạng chậm thì dùng bản đã lưu.
-const CACHE = 'lieu-than-v3';
+const CACHE = 'lieu-than-v4';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/app.js', 'js/calc.js', 'js/dosing.js', 'js/drugs.js',
   'js/data/helpers.js', 'js/data/beta-lactams.js', 'js/data/antibacterials.js', 'js/data/antivirals.js', 'js/data/others.js',
   'js/data/nebraska.js', 'js/data/nebraska-quotes.js',

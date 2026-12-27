@@ -40,7 +40,7 @@ const nebraska = (id, data) => {
   return {
     key: 'nm', metric: 'crclNm', ...data, quote: `${usual} → ${adjust}`,
     source: {
-      title: 'Nebraska Medicine, Renal Dosage Adjustment Guidelines for Antimicrobials', section: `trang ${page}`, date: 'duyệt 11/2021',
+      title: 'Nebraska Medicine, Renal Dosage Adjustment Guidelines for Antimicrobials', section: `trang ${page}`, date: 'duyệt 4/2026',
       url: 'https://www.unmc.edu/intmed/_documents/id/asp/dose-nm-anti-infective-renal-dosing-guidelines.pdf',
     },
   };
