@@ -138,4 +138,7 @@ a { color: var(--teal); }
 .sheet th { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sheet .nodata { color: var(--ink-soft); }
 .sheet .avoid { color: var(--red); font-weight: 600; }
+.contact { max-width: 620px; margin: 0 auto; padding: 16px var(--gutter) 20px; border-top: 1px solid #c3d3d3; font-size: 15px; color: var(--ink-soft); }
+.contact address { font-style: normal; }
+.contact a { display: inline-block; padding: 10px 0; }
 @media print { .bar { display: none; } :root, .sheet table { background: #fff; } .sheet tr { break-inside: avoid; } }

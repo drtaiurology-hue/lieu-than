@@ -134,7 +134,14 @@ const server = http.createServer((q, s) => {
   assert.equal(await page.locator('#age').inputValue() + await page.locator('#drug').inputValue(), '');
   assert.ok((await result()).startsWith('Cần nhập'));
 
+  const contact = page.locator('footer.contact');
+  const shown = async () => (await contact.innerText()).split('\n').map(x => x.trim()).filter(Boolean);
+  const CONTACT = ['BS Nguyễn Tấn Tài - Khoa Ngoại tiết niệu, Bệnh viện đa khoa Xuyên Á Vĩnh Long', 'Di động: 0837114949', 'Email: drtaiurology@gmail.com', 'Đây là công cụ cá nhân, không đại diện cho bệnh viện'];
+  assert.deepEqual(await shown(), CONTACT);
+  assert.deepEqual(await contact.locator('a').evaluateAll(as => as.map(a => a.href)), ['tel:+84837114949', 'mailto:drtaiurology@gmail.com']);
+  for (const a of await contact.locator('a').all()) assert.ok((await a.boundingBox()).height >= 40);
   await page.getByRole('button', { name: 'Bảng liều' }).click();
+  assert.ok(await contact.isVisible());
   assert.equal(await page.locator('.sheet').count(), 188);
   await page.locator('.sheet summary').nth(2).click();
   await shot('6-bang-lieu');
@@ -143,7 +150,7 @@ const server = http.createServer((q, s) => {
 
   // Mất mạng: mở lại vẫn chạy
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v5')).keys()).length >= 18);
+  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v6')).keys()).length >= 18);
   await page.reload();
   await ctx.setOffline(true);
   await new Promise(r => { server.close(r); server.closeAllConnections(); });
