@@ -44,9 +44,9 @@ const server = http.createServer((q, s) => {
   assert.ok((await result()).includes('750 mg mỗi 48 giờ'));
 
   // Thuốc không có trong danh mục: không giữ liều của thuốc trước
-  await page.fill('#drug', 'azithromycin');
+  await page.fill('#drug', 'paracetamol');
   t = await page.locator('main:visible').innerText();
-  assert.ok(t.includes('Không có dữ liệu cho “azithromycin”') && !t.includes('750 mg'));
+  assert.ok(t.includes('Không có dữ liệu cho “paracetamol”') && !t.includes('750 mg'));
   await shot('4-khong-co-du-lieu');
 
   await pick('macrobid', /Nitrofurantoin/);
@@ -87,13 +87,42 @@ const server = http.createServer((q, s) => {
   await page.fill('#age', '17'); await page.locator('#weight').focus();
   assert.ok((await page.locator('#age-error').innerText()).includes('18 tuổi') && !(await result()).includes('mg/kg'));
 
+  // Hai nguồn liều: nam 68 tuổi, 60 kg, 165 cm, creatinin 1,7 mg/dL, ClCr 35,3
+  await page.fill('#age', '68'); await page.fill('#height', '165');
+  await page.getByLabel('Nam', { exact: true }).click();
+  await pick('tavanic', /Levofloxacin/);
+  assert.ok(await page.locator('#source-field').isVisible());
+  await page.getByLabel('Nebraska Medicine', { exact: true }).click();
+  t = await result();
+  assert.ok(t.includes('750 mg mỗi 48 giờ') && t.includes('ClCr theo Nebraska Medicine') && t.includes('trang 17, duyệt 11/2021') && !t.includes('Nhãn FDA'), t);
+  await shot('9-nebraska');
+  await pick('macrobid', /Nitrofurantoin/);
+  t = await result();
+  assert.ok(t.includes('50 đến 100 mg mỗi 12 giờ') && t.includes('Nhãn FDA ghi không dùng thuốc này'), t);
+  await shot('10-hai-nguon-trai-nhau');
+  await pick('foscavir', /Foscarnet/);
+  assert.equal(await page.locator('#source-field').isVisible(), false);      // chỉ có một nguồn
+  t = await result();
+  assert.ok(t.includes('0,59') && t.includes('40 mg/kg mỗi 24 giờ') && t.includes('≈ 2400 mg mỗi lần'), t);
+  await shot('11-foscarnet');
+  await pick('meropenem', /^Meropenem \(/);
+  await page.getByLabel('Lọc máu', { exact: true }).click();
+  t = await result();
+  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('500 mg mỗi 24 giờ, ngày lọc cho sau buổi lọc') && t.includes('Lọc màng bụng (CAPD)'), t);
+  await shot('12-loc-mau');
+  await page.getByLabel('Nhãn FDA', { exact: true }).click();
+  t = await result();
+  assert.ok(t.includes('không đưa liều') && t.includes('Nguồn Nebraska Medicine có liều khi lọc máu') && !t.includes('500 mg'), t);
+  await pick('lovenox', /Enoxaparin/);
+  assert.ok(!(await result()).includes('Nebraska'));
+
   await page.getByText('Xóa để nhập người bệnh mới').click();
   await page.waitForTimeout(50);
   assert.equal(await page.locator('#age').inputValue() + await page.locator('#drug').inputValue(), '');
   assert.ok((await result()).startsWith('Cần nhập'));
 
   await page.getByRole('button', { name: 'Bảng liều' }).click();
-  assert.equal(await page.locator('.sheet').count(), 100);
+  assert.equal(await page.locator('.sheet').count(), 187);
   await page.locator('.sheet summary').nth(2).click();
   await shot('6-bang-lieu');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -101,7 +130,7 @@ const server = http.createServer((q, s) => {
 
   // Mất mạng: mở lại vẫn chạy
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v2')).keys()).length >= 16);
+  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v3')).keys()).length >= 18);
   await page.reload();
   await ctx.setOffline(true);
   await new Promise(r => { server.close(r); server.closeAllConnections(); });

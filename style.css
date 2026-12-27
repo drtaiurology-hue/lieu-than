@@ -89,9 +89,11 @@ input[aria-invalid=true] { border-color: var(--red); }
 .dose { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; }
 .dose.avoid { color: var(--red); }
 .dose-kind { font-size: 15px; margin-bottom: 4px; font-weight: 600; color: var(--teal); }
-.dose-kind.reduce, .dose-kind.raise { color: var(--amber-ink); }
+.dose-kind.reduce, .dose-kind.raise, .dose-kind.level, .dose-kind.care { color: var(--amber-ink); }
 .dose-kind.avoid { color: var(--red); }
 .dose.nodata { font-size: 21px; color: var(--ink-soft); }
+.dose.level, .dose.dialysis { font-size: 21px; }
+.dose.dialysis + .dose-kind, .amount + .dose-kind { margin-top: 16px; }
 .dose-kind.nodata { color: var(--ink-soft); }
 .amount { margin-top: 6px; font-size: 20px; font-weight: 600; }
 .amount small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-soft); }
@@ -100,7 +102,7 @@ input[aria-invalid=true] { border-color: var(--red); }
 /* Thang ngưỡng: mỗi đoạn là một bậc liều trên nhãn, vạch là người bệnh */
 .scale { margin: 46px 0 34px; position: relative; height: 18px; }
 .scale svg { display: block; width: 100%; height: 18px; border-radius: 9px; }
-.scale .usual-seg { fill: var(--teal); } .scale .reduce-seg { fill: #7fb3ae; } .scale .raise-seg { fill: var(--amber); } .scale .avoid-seg { fill: var(--red); } .scale .nodata-seg { fill: #b9c6c7; }
+.scale .usual-seg { fill: var(--teal); } .scale .reduce-seg { fill: #7fb3ae; } .scale .raise-seg, .scale .care-seg { fill: var(--amber); } .scale .avoid-seg { fill: var(--red); } .scale .nodata-seg { fill: #b9c6c7; }
 .scale .seg-gap { fill: var(--mist); }
 .scale .here { fill: var(--ink); }
 .scale .mark, .scale .tick { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }

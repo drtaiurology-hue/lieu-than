@@ -2,13 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DRUGS, GROUPS } from '../js/drugs.js';
 import { readFileSync } from 'node:fs';
-import { pickTier } from '../js/dosing.js';
+import { pickTier, digitsOf } from '../js/dosing.js';
 
-test('100 drugs, 50 antibacterials, unique ids, complete sources', () => {
-  assert.equal(DRUGS.length, 100);
-  assert.equal(new Set(DRUGS.map(d => d.id)).size, 100);
-  assert.equal(GROUPS.slice(0, 8).reduce((n, g) => n + g.drugs.length, 0), 50);
-  for (const d of DRUGS) {
+
+// Mỗi nguồn được kiểm riêng: gộp tên thuốc với dữ liệu của nguồn đó.
+const from = key => DRUGS.flatMap(d => d.guides.filter(g => g.key === key).map(g => ({ ...g, id: d.id, name: d.name })));
+const FDA = from('fda'), NM = from('nm');
+const readCases = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim().split('\n').filter(l => !l.startsWith('#')).flatMap(l => {
+  const [d, r, ...rest] = l.split('|');
+  return rest.map(c => [d, r, c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]);
+});
+
+test('FDA labels: 100 drugs, 50 antibacterials, unique ids, complete sources', () => {
+  assert.equal(FDA.length, 100);
+  assert.equal(new Set(FDA.map(d => d.id)).size, 100);
+  assert.equal(GROUPS.slice(0, 8).flatMap(g => g.drugs).filter(d => d.guides[0].key === 'fda').length, 50);
+  for (const d of FDA) {
     assert.ok(['crcl', 'egfr', 'egfrBsa', 'crclActual', 'crclIdeal', 'crclIbw25', 'crclBsa'].includes(d.metric), d.id);
     assert.match(d.source.url, /setid=[0-9a-f-]{36}$/, d.id);
     assert.match(d.source.date, /^\d\d\/\d\d\/202\d$/, d.id);
@@ -19,7 +28,7 @@ test('100 drugs, 50 antibacterials, unique ids, complete sources', () => {
 // Ba thuốc có bậc riêng khi thanh thải cao hơn bình thường.
 const ABOVE_USUAL = { 'cefiderocol/std': 'raise', 'ceftobiprole/skin': 'raise', 'ceftobiprole/sab': 'raise', 'edoxaban/af': 'avoid' };
 test('tiers descend to 0, start with the usual dose unless listed, and cover every value', () => {
-  for (const d of DRUGS) for (const r of d.regimens) {
+  for (const d of FDA) for (const r of d.regimens) {
     const at = `${d.id}/${r.id}`;
     r.tiers.forEach((t, i) => {
       assert.ok(['usual', 'reduce', 'raise', 'avoid', 'nodata'].includes(t.kind), at);
@@ -34,13 +43,10 @@ test('tiers descend to 0, start with the usual dose unless listed, and cover eve
     for (let v = 0; v <= 150; v += 0.1) assert.ok(pickTier(r.tiers, v), `${at} ${v}`);
   }
 });
-const CASES = readFileSync(new URL('cases.txt', import.meta.url), 'utf8').trim().split('\n').filter(l => !l.startsWith('#')).flatMap(l => {
-  const [d, r, ...rest] = l.split('|');
-  return rest.map(c => [d, r, c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]);
-});
+const CASES = readCases('cases.txt');
 test(`${CASES.length} worked cases match the labels`, () => {
   for (const [d, r, v, dose] of CASES) {
-    const tier = pickTier(DRUGS.find(x => x.id === d).regimens.find(x => x.id === r).tiers, Number(v));
+    const tier = pickTier(FDA.find(x => x.id === d).regimens.find(x => x.id === r).tiers, Number(v));
     if (['avoid', 'nodata'].includes(dose)) assert.equal(tier.kind, dose, `${d}/${r} at ${v}`);
     else {
       assert.equal(tier.dose, dose, `${d}/${r} at ${v}`);
@@ -50,13 +56,13 @@ test(`${CASES.length} worked cases match the labels`, () => {
 });
 test('every drug and every new regimen has worked cases', () => {
   const seen = new Set(CASES.flatMap(c => [c[0], `${c[0]}/${c[1]}`]));
-  assert.deepEqual(DRUGS.map(d => d.id).filter(id => !seen.has(id)), ['metformin']);   // metformin kiểm ở dưới
+  assert.deepEqual(FDA.map(d => d.id).filter(id => !seen.has(id)), ['metformin']);   // metformin kiểm ở dưới
   const first20 = 'allopurinol amoxclav cefazolin cefepime cefixime cefpodoxime ceftazidime cefuroxime ciprofloxacin enoxaparin ertapenem fluconazole gabapentin levofloxacin meropenem metformin nitrofurantoin piptazo tmpsmx valacyclovir'.split(' ');
-  assert.deepEqual(DRUGS.filter(d => !first20.includes(d.id)).flatMap(d => d.regimens.map(r => `${d.id}/${r.id}`)).filter(k => !seen.has(k)), []);
+  assert.deepEqual(FDA.filter(d => !first20.includes(d.id)).flatMap(d => d.regimens.map(r => `${d.id}/${r.id}`)).filter(k => !seen.has(k)), []);
 });
 test('weight-based doses state the same mg/kg in text and in the calculation', () => {
   const num = s => Number(s.replace(',', '.'));
-  for (const d of DRUGS) for (const r of d.regimens) for (const t of r.tiers) {
+  for (const d of FDA) for (const r of d.regimens) for (const t of r.tiers) {
     const at = `${d.id}/${r.id}/${t.from}`;
     if (t.kind === 'avoid' || t.kind === 'nodata') { assert.ok(!t.mgPerKg && !t.firstMgPerKg, at); continue; }
     const said = [...t.dose.matchAll(/([\d,]+)(?: đến ([\d,]+))? mg\/kg(?!\/phút)/g)].flatMap(m => [m[1], m[2]].filter(Boolean).map(num));
@@ -68,7 +74,7 @@ test('weight-based doses state the same mg/kg in text and in the calculation', (
   }
 });
 test('weight-banded regimens flag a mismatched weight', () => {
-  const ok = (d, r, w) => DRUGS.find(x => x.id === d).regimens.find(x => x.id === r).weightOk(w);
+  const ok = (d, r, w) => FDA.find(x => x.id === d).regimens.find(x => x.id === r).weightOk(w);
   for (const [w, id] of [[49.9, 't5'], [50, 't75'], [100, 't75'], [100.1, 't10']])
     assert.deepEqual(['t5', 't75', 't10'].filter(r => ok('fondaparinux', r, w)), [id]);
   assert.equal(ok('fondaparinux', 'pro', 49.9), false);
@@ -76,7 +82,7 @@ test('weight-banded regimens flag a mismatched weight', () => {
   assert.equal(ok('edoxaban', 'vte', 60.1), true);
 });
 test('contraindicated and missing-data tiers are never shown as a dose', () => {
-  const kind = (d, r, v) => pickTier(DRUGS.find(x => x.id === d).regimens.find(x => x.id === r).tiers, v).kind;
+  const kind = (d, r, v) => pickTier(FDA.find(x => x.id === d).regimens.find(x => x.id === r).tiers, v).kind;
   assert.equal(kind('nitrofurantoin', 'uti', 59.9), 'avoid');
   assert.equal(kind('tmpsmx', 'uti', 14.9), 'avoid');
   assert.equal(kind('metformin', 'std', 29.9), 'avoid');
@@ -85,4 +91,63 @@ test('contraindicated and missing-data tiers are never shown as a dose', () => {
   assert.equal(kind('levofloxacin', 'uti750', 9.9), 'nodata');
   assert.equal(kind('ciprofloxacin', 'uti', 4.9), 'nodata');
   assert.equal(kind('allopurinol', 'stone', 60), 'nodata');
+});
+
+/* ---------- Nguồn Nebraska Medicine ---------- */
+test('Nebraska Medicine: 134 entries, 187 drugs in all, valid tiers', () => {
+  assert.equal(NM.length, 134);
+  assert.equal(DRUGS.length, 187);
+  assert.equal(new Set(DRUGS.map(d => d.id)).size, 187);
+  assert.equal(DRUGS.filter(d => d.guides.length === 2).length, 47);
+  assert.ok(!NM.some(d => d.id === 'imipenem'));            // Phụ lục A không có trong tệp PDF
+  for (const d of NM) {
+    assert.ok(['crclNm', 'crclKg'].includes(d.metric), d.id);
+    assert.match(d.source.section, /^trang \d+$/, d.id);
+    assert.equal(new Set(d.regimens.map(r => r.id)).size, d.regimens.length, d.id);
+    for (const r of d.regimens) {
+      const at = `${d.id}/${r.id}`;
+      r.tiers.forEach((t, i) => {
+        assert.ok(['usual', 'reduce', 'care', 'level', 'avoid', 'nodata'].includes(t.kind), at);
+        if (i) assert.ok(t.from < r.tiers[i - 1].from, at);
+      });
+      assert.equal(r.tiers.at(-1).from, 0, at);
+      if (r.tiers.length > 1) assert.equal(r.tiers[0].kind, 'usual', at);
+      if (r.tiers[0].kind === 'usual') assert.equal(r.tiers[0].dose, r.usual, at);
+      for (const x of [r.usual, ...[...r.tiers, r.hd, r.capd].filter(Boolean).map(t => t.dose)]) assert.ok(x && !/undefined|NaN|\[object/.test(x), at);
+    }
+  }
+});
+const NM_CASES = readCases('cases-nm.txt');
+test(`${NM_CASES.length} worked cases match the Nebraska Medicine table`, () => {
+  for (const [d, r, v, dose] of NM_CASES) {
+    const g = NM.find(x => x.id === d);
+    const tier = pickTier(g.regimens.find(x => x.id === r).tiers, Number(v), digitsOf(g.metric));
+    if (['avoid', 'nodata'].includes(dose)) assert.equal(tier.kind, dose, `${d}/${r} at ${v}`);
+    else assert.equal(tier.dose, dose, `${d}/${r} at ${v}`);
+  }
+  const seen = new Set(NM_CASES.map(c => c[0]));
+  const twins = ['epzicom', 'trizivir', 'combivir', 'cimduo', 'delstrigo', 'atripla', 'symfi', 'complera', 'odefsey', 'descovy', 'symtuza', 'genvoya', 'prezcobix', 'juluca', 'tobramycin', 'oritavancin', 'azithromycin', 'metronidazole', 'rimantadine', 'voriconazole'];
+  assert.deepEqual(NM.filter(d => d.regimens.some(r => r.tiers.length > 1) && !seen.has(d.id)).map(d => d.id).sort(), [...twins].sort());
+});
+test('Nebraska Medicine: numbers in doses come from the PDF text or are stated percentages', () => {
+  const nums = s => [...s.matchAll(/\d+(?:\.\d+)?/g)].map(m => Number(m[0]));
+  const vi = s => nums(s.replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2'));
+  // Đổi cách viết: "daily" thành 24 giờ, "three times weekly" thành 3 lần/tuần, DS thành 160/800 mg, g thành mg
+  const reworded = { tedizolid: [24], doravirine: [24], odefsey: [24], ethambutol: [3], pyrazinamide: [3], valganciclovir: [2], tenofovir: [2], zanamivir: [1, 2], tmpsmx: [160, 800], clarithromycin: [500, 1000], flucytosine: [12.5, 37.5] };
+  for (const d of NM) {
+    const known = new Set([...nums(d.quote.replace(/(\d),(\d{3})/g, '$1$2')), ...(reworded[d.id] ?? [])]);
+    for (const r of d.regimens) for (const t of [...r.tiers, r.hd, r.capd].filter(Boolean)) {
+      if (/%/.test(t.dose)) continue;
+      assert.deepEqual(vi(t.dose).filter(n => !known.has(n)), [], `${d.id}/${r.id}: ${t.dose}`);
+    }
+  }
+});
+test('Nebraska Medicine: calculated mg/kg is the mg/kg shown', () => {
+  for (const d of NM) for (const r of d.regimens) for (const t of [...r.tiers, r.hd, r.capd].filter(Boolean)) {
+    const at = `${d.id}/${r.id}: ${t.dose}`;
+    const said = [...t.dose.matchAll(/([\d,]+)(?: đến ([\d,]+))? mg\/kg/g)].flatMap(m => [m[1], m[2]].filter(Boolean).map(s => Number(s.replace(',', '.'))));
+    const want = [t.firstMgPerKg, ...[t.mgPerKg].flat()].filter(Boolean);
+    if (want.length) assert.deepEqual(said, want, at);
+    if (t.mgPerKg) assert.equal(/\/ngày/.test(t.dose), t.per === 'ngày', at);
+  }
 });

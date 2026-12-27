@@ -60,6 +60,10 @@ export function renal({ sex, age, weight, height, scr, unit }) {
   const cockcroft = kg => (((140 - age) * kg) / (72 * scrMgDl)) * (male ? 1 : 0.85);
   const crcl = cockcroft(weightUsed);
 
+  // Quy tắc cân nặng của Nebraska Medicine: hiệu chỉnh khi vượt 120% cân nặng lý tưởng
+  const [nmWeightType, nmWeight] = weight > 1.2 * ibw ? ['adjusted', ibw + 0.4 * (weight - ibw)]
+    : weight > ibw ? ['ideal', ibw] : ['actual', weight];
+
   // CKD-EPI 2021 creatinine, không có hệ số chủng tộc
   const ratio = scrMgDl / (male ? 0.9 : 0.7);
   const egfr = 142 * Math.min(ratio, 1) ** (male ? -0.302 : -0.241) * Math.max(ratio, 1) ** -1.2
@@ -72,5 +76,7 @@ export function renal({ sex, age, weight, height, scr, unit }) {
     crclIdeal: cockcroft(Math.min(ibw, weight)),
     crclIbw25: cockcroft(weight >= 1.25 * ibw ? ibw : weight),
     crclBsa: (crcl * 1.73) / bsa,
+    crclNm: cockcroft(nmWeight), nmWeight, nmWeightType,
+    crclKg: cockcroft(1),                                             // mL/phút/kg, cân nặng triệt tiêu
   };
 }

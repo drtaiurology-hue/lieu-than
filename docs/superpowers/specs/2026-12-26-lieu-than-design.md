@@ -36,3 +36,19 @@
 Người làm tự diễn giải, cần dược sĩ lâm sàng xem lại: ClCr bình thường bằng 100 khi tính amikacin; cân nặng lý tưởng thay cho khối nạc khi tính gentamicin ở người béo phì; "bệnh thận giai đoạn cuối" là ClCr dưới 15 với metoclopramide; khoảng liều giữa hai mốc của vancomycin và liều thường khi ClCr trên 100; cân nặng thực với dabigatran và edoxaban; CKD-EPI 2021 thay cho MDRD với meropenem/vaborbactam, delafloxacin và mirabegron.
 
 Không đưa vào: streptomycin (nhãn không có liều theo mức suy thận bằng số), tobramycin (bảng chỉnh liều là toán đồ dạng hình), acid tranexamic (nhãn chỉnh theo creatinin máu).
+
+## Bổ sung nguồn Nebraska Medicine (27/12/2026)
+
+Nạp phần người lớn của "Renal Dosage Adjustment Guidelines for Antimicrobials" (Nebraska Medicine, duyệt 11/2021, 34 trang): 134 mục, 47 thuốc trùng với nhãn FDA và 87 thuốc mới.
+
+- Hai nguồn đứng riêng, người dùng chọn. Mặc định là nhãn FDA. Không trộn số liệu.
+- Khi một nguồn cho liều mà nguồn kia ghi không dùng ở cùng mức chức năng thận, ứng dụng cảnh báo.
+- ClCr theo quy tắc của tài liệu: cân nặng thực nếu thấp hơn lý tưởng, hiệu chỉnh hệ số 0,4 nếu vượt 120% lý tưởng, còn lại dùng lý tưởng. Foscarnet dùng mL/phút/kg.
+- Lọc máu: hiện liều thận nhân tạo và lọc màng bụng khi tài liệu nêu. Không có CRRT.
+- Phần trăm trong tài liệu là phần của liều thường được dùng.
+
+Chỗ tài liệu in thiếu hoặc lỗi, để trống và ghi rõ, không tự sửa: imipenem (Phụ lục A không có trong tệp, chỉ dùng nhãn FDA); amikacin liều truyền thống khi ClCr < 10 (in "7.5 mg" không có "/kg"); emtricitabine viên khi ClCr > 20 đến < 30; oseltamivir và peramivir khi ClCr < 10 mà không lọc máu.
+
+Người làm tự diễn giải, cần dược sĩ lâm sàng xem lại: "ESRD" của ceftaroline là ClCr < 15; dòng "0" của colistin áp cho ClCr < 5; khối nạc của ethambutol và pyrazinamide lấy bằng cân nặng lý tưởng (hoặc thực nếu thấp hơn); amoxicillin dùng 500 mg khi ClCr từ 30 trở xuống; liều lọc máu của acyclovir và cefuroxime chỉ áp cho đường tĩnh mạch.
+
+Không nạp: liều trẻ em.

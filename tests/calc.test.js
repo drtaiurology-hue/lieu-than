@@ -60,3 +60,14 @@ test('label-specific creatinine clearances', () => {
   const mid = run({ age: '60', weight: '80', height: '170', scr: '1', unit: 'mgdl' });
   near(mid.crclIbw25, 80 * k); near(mid.crclIdeal, ibw * k);
 });
+test('Nebraska Medicine weight rule and per-kg clearance', () => {
+  const at = weight => renal({ sex: 'M', age: 60, weight, height: 170, scr: 1, unit: 'mgdl' });   // cân nặng lý tưởng 66,016 kg
+  assert.equal(at(60).nmWeightType, 'actual');
+  assert.equal(at(75).nmWeightType, 'ideal');                                 // BMI 25,95: quy tắc mặc định đã dùng cân nặng hiệu chỉnh
+  assert.equal(at(75).weightType, 'adjusted');
+  assert.equal(at(79.2).nmWeightType, 'ideal');
+  assert.equal(at(79.3).nmWeightType, 'adjusted');
+  assert.ok(Math.abs(at(75).crclNm - (80 * 66.016) / 72) < 1e-9);
+  assert.ok(Math.abs(at(100).crclNm - (80 * (66.016 + 0.4 * 33.984)) / 72) < 1e-9);
+  assert.ok(Math.abs(at(100).crclKg - 80 / 72) < 1e-9);
+});

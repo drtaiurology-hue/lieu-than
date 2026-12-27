@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickTier, recommend, searchDrugs, doseWeight, doseMg } from '../js/dosing.js';
+import { pickTier, recommend, conflicting, searchDrugs, doseWeight, doseMg } from '../js/dosing.js';
 const tiers = [{ from: 50, dose: 'A' }, { from: 20, dose: 'B' }, { from: 0, dose: 'C' }];
 const open = [{ from: 50, open: true, dose: 'A' }, { from: 0, dose: 'B' }];
 const drug = { id: 'x', name: 'Levofloxacin', aliases: ['Tavanic'], metric: 'crcl', regimens: [{ id: 'r', name: 'r', usual: 'A', tiers }] };
@@ -52,4 +52,22 @@ test('milligram doses', () => {
   assert.deepEqual(doseMg({ mgPerKg: 7.5, maxMg: 750 }, 120, 110), { first: null, range: [750], per: 'lần' });
   assert.deepEqual(doseMg({ firstMgPerKg: 7.5, perCl: 0.075, maxMg: 750 }, 60, 40), { first: 450, range: [180], per: 'lần' });
   assert.deepEqual(doseMg({ firstMgPerKg: 15 }, 60, 40), { first: 900, range: null, per: 'lần' });
+});
+test('Nebraska Medicine dose weights', () => {
+  const w = (rule, kg) => doseWeight({ doseWeight: rule }, { ibw: 60, bmi: 24 }, kg);
+  assert.deepEqual(w('adjustedOver20', 72), { kg: 72, type: 'actual' });      // đúng 120% vẫn dùng cân nặng thực
+  assert.deepEqual(w('adjustedOver20', 80), { kg: 68, type: 'adjusted' });
+  assert.deepEqual(w('adjusted', 70), { kg: 64, type: 'adjusted' });
+  assert.deepEqual(w('adjusted', 55), { kg: 55, type: 'actual' });
+  assert.deepEqual(w('ideal', 70), { kg: 60, type: 'ideal' });
+  assert.deepEqual(w('ideal', 55), { kg: 55, type: 'actual' });
+});
+test('a source that forbids the drug is reported when the other one gives a dose', () => {
+  const g = (key, ...kinds) => ({ key, metric: 'crcl', regimens: kinds.map(k => ({ tiers: [{ from: 60, kind: 'usual' }, { from: 0, kind: k }] })) });
+  const fda = g('fda', 'avoid'), nm = g('nm', 'reduce'), mixed = g('nm', 'avoid', 'reduce');
+  const at = (guides, i, crcl) => conflicting(guides, guides[i], pickTier(guides[i].regimens[0].tiers, crcl), { crcl })?.key;
+  assert.equal(at([fda, nm], 1, 40), 'fda');
+  assert.equal(at([fda, nm], 0, 40), undefined);
+  assert.equal(at([fda, nm], 1, 70), undefined);
+  assert.equal(at([g('fda', 'reduce'), mixed], 0, 40), undefined);
 });
