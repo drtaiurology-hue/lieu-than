@@ -1,5 +1,5 @@
 import { validate, renal } from './calc.js';
-import { recommend, conflicting, exceedsLimit, searchDrugs, tierLabel, pickTier, roundTo, digitsOf, doseWeight, doseMg } from './dosing.js';
+import { recommend, conflicting, dialysisDose, dialysisConflict, elsewhere, gives, exceedsLimit, searchDrugs, tierLabel, pickTier, roundTo, digitsOf, doseWeight, doseMg } from './dosing.js';
 import { DRUGS, GROUPS, SOURCES, REVIEWED_BY } from './drugs.js';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ const WEIGHTS = { actual: 'cân nặng thực', ideal: 'cân nặng lý tưởng
 const KINDS = { usual: 'Không cần chỉnh liều', reduce: 'Liều hiệu chỉnh', raise: 'Tăng liều do thanh thải cao', care: 'Thận trọng', level: 'Chỉnh theo nồng độ thuốc trong máu', avoid: 'Không dùng', nodata: 'Không có dữ liệu' };
 const DIALYSIS = { hd: 'Thận nhân tạo (HD)', pd: 'Lọc màng bụng (PD)' };
 const WARN = {
-  aki: 'Creatinin chưa ổn định: ClCr và eGFR không phản ánh đúng chức năng thận. Hội chẩn dược lâm sàng, đánh giá lại hằng ngày.',
+  aki: 'Creatinin chưa ổn định: chức năng thận thực thường thấp hơn ClCr khi creatinin đang tăng và cao hơn khi creatinin đang giảm. Liều này tính theo creatinin hiện tại, nhập lại mỗi khi có kết quả mới.',
   pregnancy: 'Thai kỳ: các công thức này chưa được thẩm định, và ứng dụng không xét an toàn của thuốc cho thai.',
   muscle: 'Khối cơ bất thường: creatinin có thể ước tính sai chức năng thận. Cân nhắc cystatin C hoặc đo ClCr nước tiểu 24 giờ.',
 };
@@ -67,7 +67,7 @@ function openList() {
   active = -1;
   list.hidden = !found.length;
   input.setAttribute('aria-expanded', String(!!found.length));
-  $('drug-error').textContent = found.length ? '' : `Không có dữ liệu cho “${input.value.trim()}”. Ứng dụng không suy đoán liều, hãy tra nhãn thuốc.`;
+  $('drug-error').textContent = found.length ? '' : `Không có dữ liệu cho “${input.value.trim()}”. Thử tên hoạt chất hoặc biệt dược khác.`;
 }
 function fillRegimens() {
   $('regimen').replaceChildren(...currentGuide().regimens.map(r => el('option', { value: r.id }, r.name)));
@@ -124,8 +124,9 @@ input.addEventListener('keydown', e => {
 function amountLine(tier, kg, type, value) {
   const mg = doseMg(tier, kg, value);
   if (!mg) return null;
-  const each = mg.range && `${mg.range.map(n => vi(n, 0)).join(' đến ')} mg mỗi ${mg.per}`;
-  const amounts = [mg.first && `${vi(mg.first, 0)} mg liều đầu`, each && (mg.first ? `sau đó ${each}` : each)].filter(Boolean).join(', ');
+  const mgText = range => `${range.map(n => vi(n, 0)).join(' đến ')} mg`;
+  const each = mg.range && `${mgText(mg.range)} mỗi ${mg.per}`;
+  const amounts = [mg.first && `${mgText(mg.first)} liều đầu`, each && (mg.first ? `sau đó ${each}` : each)].filter(Boolean).join(', ');
   return el('p', { class: 'amount' }, `≈ ${amounts}`, el('small', {}, `Theo ${WEIGHTS[type]} ${vi(kg)} kg`));
 }
 
@@ -189,14 +190,52 @@ function sourceLine({ key, source }) {
 // Nhãn FDA hạn chế thuốc trong khi Nebraska Medicine vẫn cho liều (thuốc không có bảng liều riêng theo nhãn FDA).
 const limitLine = ({ what, title, date, url }) => ['Nhãn FDA ', what, '. ', el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, `Nhãn ${title}, bản ${date}`), '.'];
 
-// Liều khi lọc máu: nguồn Nebraska Medicine, và nhãn FDA khi nhãn có nêu.
-function dialysisDoses(regimen, kg, type, source) {
-  if (!regimen.hd && !regimen.pd) return [el('p', { class: 'alert stop' }, 'Tài liệu không nêu liều khi lọc máu cho lựa chọn này. Hội chẩn dược lâm sàng.')];
-  return [...Object.entries(DIALYSIS).flatMap(([k, name]) => [
-    el('p', { class: 'dose-kind reduce' }, name),
-    el('p', { class: `dose dialysis ${regimen[k]?.kind ?? ''}` }, regimen[k]?.dose ?? 'Tài liệu không nêu'),
-    regimen[k] ? amountLine(regimen[k], kg, type) : null,
-  ]), el('p', { class: 'note' }, source === 'nm' ? 'Lọc máu liên tục (CRRT) có hướng dẫn riêng, không nằm trong ứng dụng.' : 'Nhãn không nêu liều khi lọc máu liên tục (CRRT).')].filter(Boolean);
+const link = ({ title, url }) => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, title);
+
+// Liều của nguồn còn lại. Phác đồ cùng liều được gộp một dòng.
+function otherDoses(others, r, weight, cls = '') {
+  const byDose = others.reduce((m, o) => m.set(o.tier.dose, [...(m.get(o.tier.dose) ?? []), o]), new Map());
+  return [...byDose].flatMap(([dose, same]) => {
+    const { guide, tier } = same[0];
+    const { kg, type } = doseWeight(guide, r, weight);
+    return [
+      el('p', { class: 'usual-line' }, same.map(o => o.regimen.name).join('; ')),
+      el('p', { class: `dose other ${cls}` }, dose),
+      amountLine(tier, kg, type, r[guide.metric]),
+    ];
+  }).filter(Boolean);
+}
+
+// Liều khi lọc máu cho HD và PD, kèm lý do khi liều không do nguồn đang chọn nêu.
+function dialysisNodes(guide, regimen, r, weight) {
+  const { kg, type } = doseWeight(guide, r, weight);
+  const here = SOURCES[guide.key];
+  const used = new Set();
+  let given = false;
+  const nodes = Object.entries(DIALYSIS).flatMap(([k, name]) => {
+    const { how, tier, others } = dialysisDose(drug.guides, guide, regimen, k);
+    others.forEach(o => used.add(o.guide));
+    given ||= gives(tier);
+    const out = [el('p', { class: `dose-kind ${tier?.kind ?? (others.length ? 'reduce' : 'nodata')}` }, name)];
+    if (tier) {
+      out.push(el('p', { class: `dose dialysis ${tier.kind ?? ''}` }, tier.dose), amountLine(tier, kg, type));
+      const lowest = regimen.tiers.length > 1 ? `Đây là liều ở bậc thấp nhất (${METRICS[guide.metric].name} ${tierLabel(regimen.tiers, regimen.tiers.length - 1)}).` : `${here} không chỉnh liều thuốc này theo chức năng thận nên dùng liều thường.`;
+      const timing = k === 'hd' && tier.kind === 'reduce' ? ' Ngày lọc nên cho sau buổi lọc.' : '';
+      const basis = tier.basis ?? (how === 'lowest' && tier.kind === 'avoid' ? `Theo khuyến cáo của ${here} ở bậc thấp nhất${regimen.tiers.length > 1 ? ` (${METRICS[guide.metric].name} ${tierLabel(regimen.tiers, regimen.tiers.length - 1)})` : ''}.`
+        : how === 'lowest' ? `${here} không nêu riêng liều khi ${k === 'hd' ? 'chạy thận nhân tạo' : 'lọc màng bụng'}. ${lowest}${timing}` : null);
+      if (basis || tier.from) out.push(el('p', { class: 'basis' }, [basis, tier.from && 'Nguồn: '].filter(Boolean).join(' '), tier.from ? link(tier.from) : null));
+      const other = dialysisConflict(drug.guides, guide, tier, k);
+      if (other) out.push(el('p', { class: 'alert stop' }, `${SOURCES[other.key]} ghi không dùng thuốc này khi lọc máu. Hai nguồn khác nhau, cân nhắc trước khi kê đơn.`));
+      if (others.length) out.push(el('p', { class: 'basis' }, `${SOURCES[others[0].guide.key]} ${others[0].lowest ? 'có liều ở bậc ClCr thấp nhất' : 'có nêu liều'}:`));
+    } else if (others.length) {
+      out.push(el('p', { class: 'basis' }, `${here} không nêu. Theo ${SOURCES[others[0].guide.key]}${others[0].lowest ? ', liều ở bậc ClCr thấp nhất' : ''}:`));
+    } else out.push(el('p', { class: 'dose dialysis nodata' }, 'Chưa có liều được công bố'),
+      el('p', { class: 'basis' }, 'Không nguồn nào trong ứng dụng nêu liều cho trường hợp này.'));
+    return [...out, ...otherDoses(others, r, weight, 'dialysis')];
+  }).filter(Boolean);
+  if (regimen.fdaLimit && given) nodes.unshift(el('p', { class: 'alert stop' }, ...limitLine(regimen.fdaLimit), ' Người lọc máu nằm dưới mức này. Hai nguồn khác nhau, cân nhắc trước khi kê đơn.'));
+  nodes.push(el('p', { class: 'note' }, 'Liều HD áp dụng cho thận nhân tạo ngắt quãng, khoảng 3 buổi mỗi tuần. Lọc máu liên tục (CRRT) cần liều khác, chưa có trong ứng dụng.'));
+  return { nodes, used: [...used] };
 }
 
 function render() {
@@ -238,14 +277,14 @@ function render() {
   const rec = recommend(guide, regimen, r, flags);
   const { kg, type } = doseWeight(guide, r, values.weight);
   const notes = [regimen.note, guide.note].filter(Boolean).map(n => el('p', { class: 'note' }, n));
-  nodes.push(...rec.warnings.map(k => el('p', { class: 'alert' }, WARN[k])));
+  const caution = rec.warnings.map(k => el('p', { class: 'alert after' }, WARN[k]));
+  const sources = [guide];
   nodes.push(el('p', { class: 'for' }, `${drug.name}. ${regimen.name}`));
   if (regimen.weightOk && !regimen.weightOk(values.weight)) nodes.push(el('p', { class: 'alert stop' }, `Cân nặng ${vi(values.weight)} kg không thuộc mức liều đang chọn. Chọn lại ở ô “Chỉ định, mức liều”.`));
-  if (rec.withheld && (guide.key === 'nm' || regimen.hd)) {
-    nodes.push(...dialysisDoses(regimen, kg, type, guide.key), el('p', { class: 'usual-line' }, `Liều thường: ${regimen.usual}`), ...notes);
-  } else if (rec.withheld) {
-    nodes.push(el('p', { class: 'alert stop' }, 'Người bệnh lọc máu: ClCr và eGFR không áp dụng nên ứng dụng không đưa liều. Tra mục lọc máu trên nhãn thuốc.'));
-    if (drug.guides.some(g => g.regimens.some(x => x.hd || x.pd))) nodes.push(el('p', { class: 'note' }, 'Nguồn Nebraska Medicine có liều khi lọc máu cho thuốc này. Chọn ở ô “Nguồn liều”.'));
+  if (rec.withheld) {
+    const d = dialysisNodes(guide, regimen, r, values.weight);
+    sources.push(...d.used);
+    nodes.push(...d.nodes, el('p', { class: 'usual-line' }, `Liều thường: ${regimen.usual}`), ...caution, ...notes);
   } else {
     const { tier } = rec;
     const other = conflicting(drug.guides, guide, tier, r);
@@ -257,10 +296,16 @@ function render() {
     const amount = amountLine(tier, kg, type, rec.value);
     if (amount) nodes.push(amount);
     if (tier.kind !== 'usual') nodes.push(el('p', { class: 'usual-line' }, `Liều thường: ${regimen.usual}`));
+    const others = elsewhere(drug.guides, guide, tier, r);
+    if (others.length) {
+      sources.push(others[0].guide);
+      nodes.push(el('p', { class: 'dose-kind reduce other-head' }, `${SOURCES[others[0].guide.key]} có liều ở mức này`), ...otherDoses(others, r, values.weight));
+    }
+    nodes.push(...caution);
     if (regimen.tiers.length > 1) nodes.push(scale(regimen.tiers, rec.value, digitsOf(guide.metric)));
     nodes.push(valueRows(r, guide.metric), ...shortNote, ...notes);
   }
-  nodes.push(sourceLine(guide));
+  nodes.push(...sources.map(sourceLine));
   if (!REVIEWED_BY) nodes.push(el('p', { class: 'source' }, 'Dược sĩ lâm sàng chưa duyệt bảng liều này. Đối chiếu tài liệu gốc trước khi kê đơn.'));
   out.replaceChildren(...nodes);
 }
@@ -294,13 +339,15 @@ function renderTable() {
         el('table', {}, ...r.tiers.map((t, i) => el('tr', {},
           el('th', { scope: 'row' }, tierLabel(r.tiers, i)),
           el('td', { class: t.kind }, t.label ? `${t.label}: ${t.dose}` : t.dose))),
-          ...Object.keys(DIALYSIS).filter(k => r[k]).map(k => el('tr', {}, el('th', { scope: 'row' }, k.toUpperCase()), el('td', { class: r[k].kind }, r[k].dose)))),
+          ...Object.keys(DIALYSIS).filter(k => r[k]).map(k => el('tr', {}, el('th', { scope: 'row' }, k.toUpperCase()),
+            el('td', { class: r[k].kind }, r[k].dose, r[k].basis || r[k].from ? el('small', {}, [r[k].basis, r[k].from && 'Nguồn: '].filter(Boolean).join(' '), r[k].from ? link(r[k].from) : null) : null)))),
         r.note ? el('p', { class: 'note' }, r.note) : null,
         r.fdaLimit ? el('p', { class: 'note' }, ...limitLine(r.fdaLimit)) : null,
       ].filter(Boolean)),
       d.note ? el('p', { class: 'note' }, d.note) : null,
       sourceLine(d),
       el('p', { class: 'quote' }, 'Nguyên văn: ', el('q', { lang: 'en' }, d.quote)),
+      d.dialysisQuote ? el('p', { class: 'quote' }, 'Nguyên văn phần lọc máu: ', el('q', { lang: 'en' }, d.dialysisQuote)) : null,
     ].filter(Boolean);
   };
   const sheet = d => el('details', { class: 'sheet' }, el('summary', {}, d.name), ...d.guides.flatMap(part));

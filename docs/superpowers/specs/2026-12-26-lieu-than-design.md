@@ -22,7 +22,7 @@
 - Ứng dụng web cài qua Safari (đã chọn): không cần Mac, không qua App Store, chạy ngoại tuyến.
 - Ứng dụng native SwiftUI: cần Mac/Xcode, và App Store hạn chế ứng dụng tính liều của cá nhân (mục 1.4.2).
 
-**Do người làm quyết định:** lọc máu thì không tự đưa liều (công thức không áp dụng); làm tròn chỉ số 1 chữ số thập phân rồi mới so ngưỡng, để số hiển thị luôn khớp bậc liều; có trang "Bảng liều" để thẩm định; phát hành qua GitHub Pages.
+**Do người làm quyết định:** lọc máu dùng bảng liều riêng, không dùng ClCr (xem mục Liều khi lọc máu); làm tròn chỉ số 1 chữ số thập phân rồi mới so ngưỡng, để số hiển thị luôn khớp bậc liều; có trang "Bảng liều" để thẩm định; phát hành qua GitHub Pages.
 
 ## Bổ sung khi mở rộng lên 100 thuốc
 
@@ -61,3 +61,20 @@ Không nạp: liều trẻ em.
 ## Bổ sung moxifloxacin (27/12/2026)
 
 Moxifloxacin theo nhãn FDA (Mylan Institutional, 16/03/2026), vì Nebraska Medicine 4/2026 không còn thuốc này. Nhãn ghi không chỉnh liều ở mọi mức suy thận, kể cả HD và CAPD, nên nguồn FDA cũng hiện liều lọc máu khi nhãn có nêu. Tổng cộng 188 thuốc, 101 thuốc có nhãn FDA.
+
+## Liều khi lọc máu và các tình huống đặc biệt (28/12/2026)
+
+Yêu cầu của người dùng: tình huống đặc biệt phải ra liều ngay, không bảo hội chẩn hay tra nhãn.
+
+- Lọc máu, thứ tự lấy liều cho từng mục HD và PD: (1) nguồn đang chọn nêu; (2) nguồn còn lại nêu; (3) liều ở bậc ClCr thấp nhất, kèm câu ghi rõ là suy ra. Bậc thấp nhất ghi không dùng thì hiện "không dùng", kèm liều của nguồn còn lại nếu có.
+- Liều lấy từ tài liệu thứ ba (Cimino 2021, hoặc nhãn FDA của thuốc chỉ có ở Nebraska Medicine) có liên kết ngay dưới liều.
+- Liều aminoglycosid cao một lần mỗi ngày không dùng làm liều lọc máu. Eptifibatid có liều ở bậc thấp nhất nhưng nhãn chống chỉ định khi lọc máu, nên ghi "Chống chỉ định".
+- Descovy, Odefsey: Nebraska Medicine ghi không dùng khi ClCr < 30, nhãn FDA cho dùng khi thận nhân tạo định kỳ. Ứng dụng theo nhãn FDA cho HD, giữ "không dùng" cho PD.
+- Khi bậc đang chọn là "không dùng" hoặc không có dữ liệu (không lọc máu), ứng dụng hiện thêm liều của nguồn còn lại ở mức đó.
+- AKI, thai kỳ, khối cơ bất thường: liều hiện trước, lưu ý nằm dưới liều. Khi lọc máu bỏ hai lưu ý về creatinin.
+
+Không nguồn nào có liều, ứng dụng ghi "Chưa có liều được công bố" (danh sách được khóa trong `tests/drugs.test.js`):
+- HD và PD: plazomicin, dabigatran, memantin, pramipexol, allopurinol dự phòng sỏi, sulfadiazin, dapson, letermovir, maribavir, doravirin, Juluca.
+- Chỉ PD: ceftolozan/tazobactam, imipenem/relebactam, telavancin, peramivir, adefovir, tenofovir disoproxil, stavudin, nevirapin, pyrazinamid.
+
+Chưa có: liều khi lọc máu liên tục (CRRT).

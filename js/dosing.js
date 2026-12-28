@@ -16,10 +16,38 @@ const WARNINGS = ['aki', 'pregnancy', 'muscle'];
 
 export function recommend(guide, regimen, r, flags) {
   const value = r[guide.metric];
-  const warnings = WARNINGS.filter(k => flags[k]);
+  // Liều lọc máu không dựa vào creatinin nên bỏ hai cảnh báo về creatinin.
+  const warnings = WARNINGS.filter(k => flags[k] && (!flags.dialysis || k === 'pregnancy'));
   if (flags.dialysis) return { value, tier: null, withheld: 'dialysis', warnings };
   return { value, tier: pickTier(regimen.tiers, value, digitsOf(guide.metric)), withheld: null, warnings };
 }
+
+export const gives = t => !!t && !['avoid', 'nodata', 'level'].includes(t.kind);
+const otherRegimens = (guides, guide) => guides.filter(g => g !== guide).flatMap(g => g.regimens.map(regimen => ({ guide: g, regimen })));
+
+// Nguồn đang chọn không cho liều ở mức này: lấy liều của nguồn còn lại, nếu có.
+export function elsewhere(guides, guide, tier, r) {
+  if (gives(tier) || tier.kind === 'level') return [];
+  return otherRegimens(guides, guide).map(o => ({ ...o, tier: pickTier(o.regimen.tiers, r[o.guide.metric], digitsOf(o.guide.metric)) })).filter(o => gives(o.tier));
+}
+
+// Liều khi lọc máu, k là 'hd' hoặc 'pd'. Thứ tự: nguồn đang chọn, nguồn còn lại, bậc ClCr thấp nhất.
+// how: 'stated' (nguồn đang chọn nêu), 'lowest' (suy từ bậc thấp nhất), 'silent' (nguồn đang chọn không nêu). others: liều của nguồn còn lại.
+export function dialysisDose(guides, guide, regimen, k) {
+  const own = regimen[k];
+  const low = regimen.tiers.at(-1);
+  const rest = otherRegimens(guides, guide);
+  const stated = rest.map(o => ({ ...o, tier: o.regimen[k] })).filter(o => gives(o.tier) && !o.tier.derived && !o.tier.from);
+  const lowest = () => rest.map(o => ({ ...o, tier: o.regimen.tiers.at(-1), lowest: true })).filter(o => gives(o.tier));
+  if (own) return { how: 'stated', tier: own, others: gives(own) ? [] : own.kind === 'nodata' && !stated.length ? lowest() : stated };
+  if (low.kind === 'avoid') return { how: 'lowest', tier: low, others: stated };
+  if (stated.length) return { how: 'silent', tier: null, others: stated };
+  if (gives(low)) return { how: 'lowest', tier: low, others: [] };
+  return { how: 'silent', tier: null, others: lowest() };
+}
+// Nguồn còn lại ghi "không dùng" khi lọc máu ở mọi chỉ định trong khi nguồn đang chọn cho liều.
+export const dialysisConflict = (guides, guide, tier, k) => (gives(tier)
+  && guides.find(g => g !== guide && g.regimens.every(x => (x[k] ?? x.tiers.at(-1)).kind === 'avoid'))) || null;
 
 // Nguồn còn lại ghi "không dùng" ở mọi chỉ định trong khi nguồn đang chọn vẫn cho liều.
 export function conflicting(guides, guide, tier, r) {
@@ -46,7 +74,7 @@ export function doseMg({ firstMgPerKg, mgPerKg, perCl, maxMg = Infinity, per = '
   const mg = x => Math.min(x * kg, maxMg);
   const perKg = perCl ? perCl * round1(value) : mgPerKg;
   if (!firstMgPerKg && !perKg) return null;
-  return { first: firstMgPerKg ? mg(firstMgPerKg) : null, range: perKg ? [perKg].flat().map(mg) : null, per };
+  return { first: firstMgPerKg ? [firstMgPerKg].flat().map(mg) : null, range: perKg ? [perKg].flat().map(mg) : null, per };
 }
 
 // "20 đến < 50", "> 50", "< 10"

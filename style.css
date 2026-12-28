@@ -93,7 +93,12 @@ input[aria-invalid=true] { border-color: var(--red); }
 .dose-kind.avoid { color: var(--red); }
 .dose.nodata { font-size: 21px; color: var(--ink-soft); }
 .dose.level, .dose.dialysis { font-size: 21px; }
-.dose.dialysis + .dose-kind, .amount + .dose-kind { margin-top: 16px; }
+.dose.dialysis + .dose-kind, .amount + .dose-kind, .basis + .dose-kind, .alert + .dose-kind { margin-top: 16px; }
+.dose.other { font-size: 21px; }
+.other-head { margin-top: 18px; }
+.basis { font-size: 15px; margin-top: 6px; color: var(--ink-soft); }
+.dose + .basis + .usual-line { margin-top: 8px; }
+.alert.after { margin: 16px 0 0; }
 .dose-kind.nodata { color: var(--ink-soft); }
 .amount { margin-top: 6px; font-size: 20px; font-weight: 600; }
 .amount small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-soft); }

@@ -75,7 +75,7 @@ const server = http.createServer((q, s) => {
 
   await page.getByLabel('Lọc máu', { exact: true }).click();
   t = await result();
-  assert.ok(t.includes('không đưa liều') && !t.includes('mg/kg'));
+  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('30 mg mỗi 24 giờ') && t.includes('AUC ở người thận nhân tạo cao gấp hai lần') && !/hội chẩn|tra nhãn/i.test(t), t);
   await page.getByLabel('Lọc máu', { exact: true }).click();
   assert.equal(await page.locator('#pregnancy-chip').isVisible(), false);
   await page.getByLabel('Nữ', { exact: true }).click();
@@ -118,12 +118,19 @@ const server = http.createServer((q, s) => {
   await shot('12-loc-mau');
   await page.getByLabel('Nhãn FDA', { exact: true }).click();
   t = await result();
-  assert.ok(t.includes('không đưa liều') && t.includes('Nguồn Nebraska Medicine có liều khi lọc máu') && !t.includes('500 mg'), t);
+  assert.ok(t.includes('Nhãn FDA không nêu. Theo Nebraska Medicine') && t.includes('500 mg mỗi 24 giờ, ngày lọc cho sau buổi lọc') && t.includes('Nguồn: Nebraska Medicine'), t);
+  await shot('15-loc-mau-nguon-kia');
+  await pick('vancomycin', /^Vancomycin \(t/);
+  t = await result();
+  assert.ok(t.includes('≈ 900 đến 1500 mg liều đầu, sau đó 300 đến 600 mg mỗi buổi lọc') && t.includes('Cimino C') && t.includes('sau đó 114 mg mỗi ngày'), t);
+  await shot('16-vancomycin-loc-mau');
+  await pick('integrilin', /Eptifibatide/);
+  assert.ok((await result()).includes('Chống chỉ định'));
   await pick('lovenox', /Enoxaparin/);
   assert.ok(!(await result()).includes('Nebraska'));
   await pick('avelox', /Moxifloxacin/);                                      // nhãn FDA có nêu lọc máu
   t = await result();
-  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('400 mg mỗi 24 giờ (không cần chỉnh, nhãn nêu CAPD)') && t.includes('Nhãn không nêu liều khi lọc máu liên tục'), t);
+  assert.ok(t.includes('Thận nhân tạo (HD)') && t.includes('400 mg mỗi 24 giờ (không cần chỉnh, nhãn nêu CAPD)') && t.includes('Lọc máu liên tục (CRRT) cần liều khác'), t);
   await shot('14-moxifloxacin-loc-mau');
   await page.getByLabel('Lọc máu', { exact: true }).click();
   t = await result();
@@ -150,7 +157,7 @@ const server = http.createServer((q, s) => {
 
   // Mất mạng: mở lại vẫn chạy
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v6')).keys()).length >= 18);
+  await page.waitForFunction(async () => (await (await caches.open('lieu-than-v7')).keys()).length >= 18);
   await page.reload();
   await ctx.setOffline(true);
   await new Promise(r => { server.close(r); server.closeAllConnections(); });

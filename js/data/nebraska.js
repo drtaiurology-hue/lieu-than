@@ -24,6 +24,7 @@ const none = (id, name, usual, more) => plan(id, name, usual, 0, [], more);
 const only = (id, name, usual, kind, dose, more) => ({ id, name, usual, tiers: [at(0, kind, dose, more)] });
 
 const BOTH = { hd: LAST, pd: LAST };
+const unknown = dose => ({ kind: 'nodata', dose });
 const NOT_REC = 'Không khuyến cáo dùng';
 const NO_ROW = 'Tài liệu không có liều cho mức này nếu không lọc máu';
 const NO_RULE = 'Tài liệu không nêu riêng mức chỉnh cho chỉ định này';
@@ -147,15 +148,15 @@ export const NEBRASKA = {
       note: 'Tài liệu có ghi thêm: CRRT 220 mg mỗi 12 giờ; SLED dùng liều theo ClCr (thường 130 mg/ngày), cộng 10% cho mỗi giờ lọc.' })] },
   vancomycin: { regimens: [{ id: 'std', name: 'Liều chuẩn', usual: '15 đến 20 mg/kg mỗi 12 giờ; cân nhắc liều nạp 25 mg/kg ở người bệnh nguy kịch',
     tiers: [at(15, 'level', 'Cá thể hóa liều để đạt AUC 400 đến 600 (nồng độ đáy thường 12 đến 16 mcg/mL). Tài liệu không có bảng liều theo ClCr'), at(0, 'level', 'Đo nồng độ thuốc trong máu để quyết định thời điểm dùng liều')],
-    hd: { dose: 'Theo quy trình riêng của khoa thận Nebraska Medicine, không có trong tệp' }, pd: { dose: 'Đo nồng độ thuốc trong máu để quyết định thời điểm dùng liều' } }] },
-  telavancin: { regimens: [plan('std', 'Liều người lớn', '10 mg/kg mỗi 24 giờ', '>50', [[30, '7,5 mg/kg mỗi 24 giờ', { mgPerKg: 7.5 }], [10, '10 mg/kg mỗi 48 giờ', { mgPerKg: 10 }], [0, 'Không có dữ liệu', 'nodata']], { mg: { mgPerKg: 10 }, hd: 'Không có dữ liệu' })] },
+    pd: { kind: 'level', dose: 'Đo nồng độ thuốc trong máu để quyết định thời điểm dùng liều' } }] },
+  telavancin: { regimens: [plan('std', 'Liều người lớn', '10 mg/kg mỗi 24 giờ', '>50', [[30, '7,5 mg/kg mỗi 24 giờ', { mgPerKg: 7.5 }], [10, '10 mg/kg mỗi 48 giờ', { mgPerKg: 10 }], [0, 'Không có dữ liệu', 'nodata']], { mg: { mgPerKg: 10 } })] },
   dalbavancin: { regimens: [
     ['two', 'Hai liều: nhiễm khuẩn nặng, xương khớp, nội mạch', ', lặp lại một lần sau 1 tuần'], ['one', 'Một liều: da và mô mềm', ', một liều'],
   ].map(([id, name, how]) => plan(id, name, `1500 mg${how}`, 30, [[0, `1125 mg${how}`]], { hd: `1500 mg${how} (lọc máu định kỳ thì không cần chỉnh)` })) },
   daptomycin: { doseWeight: 'adjustedOver20', regimens: [
     ['bsi', 'Nhiễm khuẩn huyết, viêm xương tủy, nhiễm khuẩn nặng khác', '6 đến 8', [6, 8]], ['skin', 'NKTN, da và mô mềm', '4', 4], ['high', 'Tụ cầu kháng trị, nhiễm khuẩn huyết do VRE', '10 đến 12', [10, 12]],
   ].map(([id, name, n, mgPerKg]) => plan(id, name, `${n} mg/kg mỗi 24 giờ`, 30, [[0, `${n} mg/kg mỗi 48 giờ`, { mgPerKg }]], { mg: { mgPerKg }, pd: LAST,
-    hd: `${n} mg/kg mỗi 48 giờ, ngày lọc cho sau buổi lọc. Ngoại trú: ${id === 'high' ? 'tài liệu yêu cầu hội chẩn riêng khi dùng liều cao sau buổi lọc'
+    hd: `${n} mg/kg mỗi 48 giờ, ngày lọc cho sau buổi lọc. Ngoại trú: ${id === 'high' ? 'tài liệu không nêu số cho cách dùng liều cao sau mỗi buổi lọc'
       : `sau mỗi buổi lọc, 3 lần/tuần, tăng 50% ở liều trước cuối tuần${id === 'bsi' ? ' (ví dụ 6, 6 và 9 mg/kg sau buổi thứ Sáu hoặc thứ Bảy)' : ''}, thường không quá 12 mg/kg`}` })) },
   tmpsmx: { doseWeight: 'adjusted', note: '160/800 mg là một viên loại mạnh (DS). Liều mg/kg tính theo trimethoprim. Tài liệu chỉnh theo phần trăm tổng liều mỗi ngày của từng chỉ định; ứng dụng đổi ra số cụ thể.', regimens: [
     ['uti', 'NKTN, da và mô mềm, nhiễm khuẩn không nặng', '160/800 mg mỗi 12 giờ', '160/800 mg/ngày', '80/400 đến 160/800 mg/ngày'],
@@ -187,8 +188,8 @@ export const NEBRASKA = {
     plan('ppx', 'Dự phòng hoặc duy trì herpes simplex, zona', '500 mg mỗi 12 giờ', 30, [[0, '500 mg mỗi 24 giờ']], BOTH),
   ] },
   famciclovir: { regimens: [
-    plan('hsv', 'Herpes simplex', '500 mg mỗi 12 giờ', 40, [[20, '500 mg mỗi 24 giờ'], [0, '250 mg mỗi 24 giờ']], { hd: '250 mg sau mỗi buổi lọc', pd: 'Không có khuyến cáo rõ ràng' }),
-    plan('zoster', 'Nhiễm VZV', '500 mg mỗi 8 giờ', 60, [[40, '500 mg mỗi 12 giờ'], [20, '500 mg mỗi 24 giờ'], [0, '250 mg mỗi 24 giờ']], { hd: '250 mg sau mỗi buổi lọc', pd: 'Không có khuyến cáo rõ ràng' }),
+    plan('hsv', 'Herpes simplex', '500 mg mỗi 12 giờ', 40, [[20, '500 mg mỗi 24 giờ'], [0, '250 mg mỗi 24 giờ']], { hd: '250 mg sau mỗi buổi lọc', pd: unknown('Không có khuyến cáo rõ ràng') }),
+    plan('zoster', 'Nhiễm VZV', '500 mg mỗi 8 giờ', 60, [[40, '500 mg mỗi 12 giờ'], [20, '500 mg mỗi 24 giờ'], [0, '250 mg mỗi 24 giờ']], { hd: '250 mg sau mỗi buổi lọc', pd: unknown('Không có khuyến cáo rõ ràng') }),
   ] },
   ganciclovir: { doseWeight: 'adjustedOver20', note: 'Đường uống: tài liệu thay bằng valganciclovir.', regimens: [
     ['ind', 'Tấn công', '5 mg/kg mỗi 12 giờ', 5, ['2,5 mg/kg mỗi 12 giờ', 2.5], ['2,5 mg/kg mỗi 24 giờ', 2.5], ['1,25 mg/kg mỗi 24 giờ', 1.25], ['1,25 mg/kg x 3 lần/tuần', 1.25]],
@@ -209,7 +210,7 @@ export const NEBRASKA = {
   ] },
   peramivir: { regimens: [
     plan('one', 'Cúm, một liều', '600 mg, một liều', 50, [[30, '200 mg, một liều'], [10, '100 mg, một liều'], [0, NO_ROW, 'nodata']], { hd: '100 mg, một liều, sau buổi lọc' }),
-    plan('severe', 'Cúm nặng nằm viện, 5 ngày', '600 mg mỗi 24 giờ', 50, [[30, '200 mg mỗi 24 giờ'], [10, '100 mg mỗi 24 giờ'], [0, NO_ROW, 'nodata']], { hd: 'Tài liệu dẫn sang hướng dẫn khác, không có trong tệp' }),
+    plan('severe', 'Cúm nặng nằm viện, 5 ngày', '600 mg mỗi 24 giờ', 50, [[30, '200 mg mỗi 24 giờ'], [10, '100 mg mỗi 24 giờ'], [0, NO_ROW, 'nodata']], { hd: unknown('Tài liệu dẫn sang hướng dẫn khác, không có trong tệp') }),
   ] },
   paxlovid: { note: 'Ở ClCr dưới 30, tài liệu không khuyến cáo dùng nhưng cho rằng nguy cơ độc tính có lẽ rất thấp với đợt 5 ngày, và nêu liều này. Nhiều tương tác thuốc qua CYP3A.', regimens: [
     plan('covid', 'Liều người lớn', '300 mg nirmatrelvir và 100 mg ritonavir mỗi 12 giờ', 60, [[30, '150 mg nirmatrelvir và 100 mg ritonavir mỗi 12 giờ'],
@@ -274,7 +275,7 @@ export const NEBRASKA_ONLY = {
     drug('minocycline', 'Minocycline (uống, tĩnh mạch)', ['Minocyclin', 'Minocin'], [none('std', 'Liều chuẩn', '100 mg mỗi 12 giờ'), none('steno', 'Stenotrophomonas, nhiễm khuẩn Gram âm nặng khác', '200 mg mỗi 12 giờ')]),
     drug('omadacycline', 'Omadacycline (uống, tĩnh mạch)', ['Omadacyclin', 'Nuzyra'], [none('iv', 'Tĩnh mạch', '200 mg một liều (hoặc 100 mg x 2 lần) trong ngày 1, sau đó 100 mg mỗi 24 giờ'), none('po', 'Uống', '300 mg x 2 lần (hoặc liều đầu tĩnh mạch) trong ngày 1, sau đó 300 mg mỗi 24 giờ')]),
     drug('tigecycline', 'Tigecycline (tĩnh mạch)', ['Tigecyclin', 'Tygacil'], [none('std', 'Liều người lớn', '100 mg liều đầu, sau đó 50 mg mỗi 12 giờ')], { note: 'Xơ gan Child-Pugh C: 100 mg liều đầu, sau đó 25 mg mỗi 12 giờ.' }),
-    drug('linezolid', 'Linezolid (uống, tĩnh mạch)', ['Zyvox'], [none('std', 'Liều người lớn', '600 mg mỗi 12 giờ', { mg: { label: 'Tài liệu không nêu mức chỉnh theo chức năng thận' } })], { note: 'Điều trị trên 14 ngày: cân nhắc định lượng nồng độ thuốc trong máu, hội chẩn dược sĩ nhiễm khuẩn.' }),
+    drug('linezolid', 'Linezolid (uống, tĩnh mạch)', ['Zyvox'], [none('std', 'Liều người lớn', '600 mg mỗi 12 giờ', { mg: { label: 'Tài liệu không nêu mức chỉnh theo chức năng thận' } })], { note: 'Điều trị trên 14 ngày: cân nhắc định lượng nồng độ thuốc trong máu.' }),
     drug('tedizolid', 'Tedizolid (uống, tĩnh mạch)', ['Sivextro'], [none('std', 'Liều người lớn', '200 mg mỗi 24 giờ')]),
     drug('metronidazole', 'Metronidazole (uống, tĩnh mạch)', ['Metronidazol', 'Flagyl'], [['std', 'Liều chuẩn', 12], ['cns', 'Thần kinh trung ương, lỵ amip', 8]].map(([id, name, h]) => {
       const half = `Cân nhắc 250 mg (50% liều thường) mỗi ${h} giờ nếu điều trị trên 14 ngày`;
@@ -289,7 +290,7 @@ export const NEBRASKA_ONLY = {
     drug('rifampin', 'Rifampin (uống, tĩnh mạch)', ['Rifampicin', 'Rimactane'], [none('tb', 'Bệnh do Mycobacterium', '10 mg/kg (600 mg) mỗi ngày'), none('pji', 'Nhiễm khuẩn khớp nhân tạo', '300 mg mỗi 12 giờ'), none('pve', 'Viêm nội tâm mạc trên van nhân tạo', '300 mg mỗi 8 giờ')]),
     drug('ethambutol', 'Ethambutol (uống)', ['EMB'], [plan('std', 'Uống hằng ngày', '15 đến 20 mg/kg mỗi 24 giờ, tối đa 2,4 g', 30, [[0, '15 đến 25 mg/kg x 3 lần/tuần', { mgPerKg: [15, 25] }]], { mg: { mgPerKg: [15, 20], maxMg: 2400 }, hd: { dose: '15 đến 25 mg/kg x 3 lần/tuần, chỉ dùng sau buổi lọc', mgPerKg: [15, 25] }, pd: LAST })],
       { doseWeight: 'ideal', note: 'Làm tròn đến 400 mg. Liều thường theo cân nặng: 40 đến 55 kg dùng 800 mg, 56 đến 75 kg dùng 1200 mg, 76 đến 90 kg dùng 1600 mg. Giai đoạn duy trì có thể thay bằng 30 mg/kg x 3 lần/tuần. Tài liệu tính theo khối nạc ước tính; ứng dụng dùng cân nặng lý tưởng (hoặc cân nặng thực nếu thấp hơn).' }),
-    drug('pyrazinamide', 'Pyrazinamide (uống)', ['Pyrazinamid', 'PZA'], [plan('std', 'Uống hằng ngày', '20 đến 25 mg/kg mỗi 24 giờ', 30, [[0, '25 đến 35 mg/kg x 3 lần/tuần', { mgPerKg: [25, 35] }]], { mg: { mgPerKg: [20, 25] }, hd: { dose: '25 đến 35 mg/kg x 3 lần/tuần', mgPerKg: [25, 35] }, pd: 'Không có dữ liệu' })],
+    drug('pyrazinamide', 'Pyrazinamide (uống)', ['Pyrazinamid', 'PZA'], [plan('std', 'Uống hằng ngày', '20 đến 25 mg/kg mỗi 24 giờ', 30, [[0, '25 đến 35 mg/kg x 3 lần/tuần', { mgPerKg: [25, 35] }]], { mg: { mgPerKg: [20, 25] }, hd: { dose: '25 đến 35 mg/kg x 3 lần/tuần', mgPerKg: [25, 35] }, pd: unknown('Không có dữ liệu') })],
       { doseWeight: 'ideal', note: 'Làm tròn đến viên 500 mg. Liều thường theo cân nặng: 40 đến 55 kg dùng 1000 mg, 56 đến 75 kg dùng 1500 mg, 76 đến 90 kg dùng 2000 mg. Tài liệu tính theo khối nạc ước tính; ứng dụng dùng cân nặng lý tưởng (hoặc cân nặng thực nếu thấp hơn).' }),
     drug('rifabutin', 'Rifabutin (uống)', ['Mycobutin'], [none('std', 'Liều người lớn', '300 mg mỗi 24 giờ')], { note: 'Nhãn FDA (01/12/2026): ClCr dưới 30 và nghi độc tính thì cân nhắc giảm 50% liều.' }),
     drug('dapsone', 'Dapsone (uống)', ['Dapson', 'DDS'], [only('std', 'Liều người lớn', '50 đến 100 mg mỗi 24 giờ', 'nodata', 'Khuyến cáo có chỉnh liều, nhưng tài liệu không có hướng dẫn rõ ràng về mức chỉnh')]),
@@ -309,9 +310,9 @@ export const NEBRASKA_ONLY = {
     ].map(([id, name, usual, mgPerKg, ...rows]) => plan(id, name, usual, '>1.4', [...rows.map(([d, m], i) => [['>1', '>0.8', '>0.6', '>0.5', 0.4][i], d, { mgPerKg: m }]), [0, NOT_REC, 'avoid']],
       { mg: { mgPerKg }, hd: { dose: '40 đến 60 mg/kg sau mỗi buổi lọc', mgPerKg: [40, 60] } })), { metric: 'crclKg', doseWeight: 'adjustedOver20', note: 'Tài liệu dùng ClCr tính theo mL/phút cho mỗi kg cân nặng.' }),
     drug('letermovir', 'Letermovir (uống, tĩnh mạch)', ['Prevymis'], [
-      plan('po', 'Uống', '480 mg mỗi 24 giờ', '>10', [[0, 'Không đủ dữ liệu để khuyến cáo liều', 'nodata']], { hd: 'Không đủ dữ liệu để khuyến cáo liều' }),
-      plan('iv', 'Tĩnh mạch', '480 mg mỗi 24 giờ', 50, [['>10', '480 mg mỗi 24 giờ', { kind: 'care', label: 'Thận trọng: tá dược hydroxypropyl betadex có thể tích lũy' }], [0, 'Không đủ dữ liệu để khuyến cáo liều', 'nodata']], { hd: 'Không đủ dữ liệu để khuyến cáo liều' })]),
-    drug('maribavir', 'Maribavir (uống)', ['Livtencity'], [plan('std', 'Liều người lớn', '400 mg mỗi 12 giờ', 15, [[0, 'Chưa được nghiên cứu', 'nodata']], { hd: 'Chưa được nghiên cứu' })], { note: 'Tài liệu ghi “ESRD”; ứng dụng áp cho ClCr dưới 15.' }),
+      plan('po', 'Uống', '480 mg mỗi 24 giờ', '>10', [[0, 'Không đủ dữ liệu để khuyến cáo liều', 'nodata']], { hd: unknown('Không đủ dữ liệu để khuyến cáo liều') }),
+      plan('iv', 'Tĩnh mạch', '480 mg mỗi 24 giờ', 50, [['>10', '480 mg mỗi 24 giờ', { kind: 'care', label: 'Thận trọng: tá dược hydroxypropyl betadex có thể tích lũy' }], [0, 'Không đủ dữ liệu để khuyến cáo liều', 'nodata']], { hd: unknown('Không đủ dữ liệu để khuyến cáo liều') })]),
+    drug('maribavir', 'Maribavir (uống)', ['Livtencity'], [plan('std', 'Liều người lớn', '400 mg mỗi 12 giờ', 15, [[0, 'Chưa được nghiên cứu', 'nodata']], { hd: unknown('Chưa được nghiên cứu') })], { note: 'Tài liệu ghi “ESRD”; ứng dụng áp cho ClCr dưới 15.' }),
     drug('remdesivir', 'Remdesivir (tĩnh mạch)', ['Veklury'], [none('std', 'Liều người lớn', '200 mg liều đầu, sau đó 100 mg mỗi 24 giờ')]),
     drug('zanamivir', 'Zanamivir (hít)', ['Relenza'], [none('tx', 'Điều trị cúm, 5 ngày', '2 nhát hít (tổng 10 mg) x 2 lần/ngày'), none('ppx', 'Dự phòng cúm, 10 ngày', '2 nhát hít (tổng 10 mg) x 1 lần/ngày')]),
     drug('ribavirin', 'Ribavirin (uống)', ['Rebetol'], [plan('rsv', 'Nhiễm RSV', '15 đến 20 mg/kg/ngày, chia mỗi 8 giờ, làm tròn đến viên 200 mg', '>50', [['>30', '200 mg mỗi 8 giờ'], [10, '200 mg mỗi 24 giờ'], [0, 'Chống chỉ định', 'avoid']],
@@ -345,7 +346,7 @@ export const NEBRASKA_ONLY = {
     drug('nevirapine', 'Nevirapine (uống)', ['NVP', 'Viramune'], [plan('std', 'HIV-1', '200 mg mỗi 24 giờ trong 14 ngày, sau đó 200 mg mỗi 12 giờ (hoặc 400 mg mỗi 24 giờ với viên phóng thích kéo dài)', 20, [[0, 'Tài liệu không có khuyến cáo cho mức này', 'nodata']])]),
     drug('etravirine', 'Etravirine (uống)', ['ETV', 'Intelence'], [none('std', 'HIV-1', '200 mg mỗi 12 giờ')]),
     drug('rilpivirine', 'Rilpivirine (uống)', ['RPV', 'Edurant'], [none('std', 'HIV-1', '25 mg mỗi 24 giờ')]),
-    drug('doravirine', 'Doravirine (uống)', ['DOR', 'Pifeltro'], [none('std', 'HIV-1, phối hợp thuốc khác', '100 mg mỗi 24 giờ', { hd: 'Chưa được nghiên cứu' })]),
+    drug('doravirine', 'Doravirine (uống)', ['DOR', 'Pifeltro'], [none('std', 'HIV-1, phối hợp thuốc khác', '100 mg mỗi 24 giờ', { hd: unknown('Chưa được nghiên cứu') })]),
     drug('dolutegravir', 'Dolutegravir (uống)', ['DTG', 'Tivicay'], [none('std', 'Chưa dùng thuốc ức chế integrase', '50 mg mỗi 24 giờ'), none('bid', 'Dùng cùng efavirenz, fosamprenavir/r, tipranavir/r, rifampin; hoặc kháng thuốc ức chế integrase', '50 mg mỗi 12 giờ')]),
     drug('raltegravir', 'Raltegravir (uống)', ['RAL', 'Isentress'], [none('std', 'HIV-1', '400 mg mỗi 12 giờ'), none('rif', 'Dùng cùng rifampin', '800 mg mỗi 12 giờ')]),
     drug('elvitegravir', 'Elvitegravir (uống)', ['EVG'], [none('atv', 'Dùng cùng atazanavir/r hoặc lopinavir/r', '85 mg mỗi 24 giờ'), none('drv', 'Dùng cùng darunavir/r, fosamprenavir/r hoặc tipranavir/r', '150 mg mỗi 24 giờ')]),
@@ -382,8 +383,8 @@ export const NEBRASKA_ONLY = {
     drug('genvoya', 'Elvitegravir/cobicistat/emtricitabine/tenofovir alafenamide (uống)', ['Genvoya'], combo(30, { hd: `${after(tablet)} (không cần chỉnh)` })),
     drug('stribild', 'Elvitegravir/cobicistat/emtricitabine/tenofovir disoproxil (uống)', ['Stribild'], [
       plan('start', 'Bắt đầu điều trị', tablet, 70, [[0, 'Không bắt đầu điều trị', 'avoid']]), plan('on', 'Đang điều trị', tablet, 50, [[0, 'Ngừng thuốc', 'avoid']])]),
-    drug('evotaz', 'Atazanavir/cobicistat (uống)', ['Evotaz'], fixed({ hd: NOT_REC, note: TDF70('Evotaz, 19/11/2026') })),
+    drug('evotaz', 'Atazanavir/cobicistat (uống)', ['Evotaz'], fixed({ hd: { kind: 'avoid', dose: NOT_REC }, note: TDF70('Evotaz, 19/11/2026') })),
     drug('prezcobix', 'Darunavir/cobicistat (uống)', ['Prezcobix', 'Rezolsta'], fixed({ note: TDF70('Prezcobix, 01/02/2026') })),
-    drug('juluca', 'Dolutegravir/rilpivirine (uống)', ['Juluca'], [plan('std', 'HIV-1', tablet, 30, [[0, tablet, { kind: 'care', label: 'Không cần chỉnh liều, thận trọng vì dữ liệu hạn chế' }]], { hd: 'Chưa được nghiên cứu' })]),
+    drug('juluca', 'Dolutegravir/rilpivirine (uống)', ['Juluca'], [plan('std', 'HIV-1', tablet, 30, [[0, tablet, { kind: 'care', label: 'Không cần chỉnh liều, thận trọng vì dữ liệu hạn chế' }]], { hd: unknown('Chưa được nghiên cứu') })]),
   ],
 };

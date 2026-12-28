@@ -6,6 +6,8 @@ Có hai nguồn liều, không trộn số liệu với nhau:
 - **Nhãn FDA** (DailyMed): 101 thuốc.
 - **Nebraska Medicine**, Renal Dosage Adjustment Guidelines for Antimicrobials, duyệt 4/2026: 137 mục, có liều thận nhân tạo và lọc màng bụng khi tài liệu nêu.
 
+Khi chọn "Lọc máu", ứng dụng lấy liều theo thứ tự: nguồn đang chọn, nguồn còn lại, rồi liều ở bậc ClCr thấp nhất của nguồn đang chọn. Liều suy từ bậc thấp nhất luôn có dòng ghi rõ. Dữ liệu nằm trong `js/data/dialysis.js`, nguyên văn nhãn trong `js/data/dialysis-quotes.js`. Liều vancomycin, tobramycin, telavancin khi thận nhân tạo lấy từ Cimino C, et al. Drugs 2021;81:555-74.
+
 Thuốc có ở cả hai nguồn (50 thuốc) thì chọn nguồn ở ô "Nguồn liều".
 
 **Chưa dùng cho người bệnh khi dược sĩ lâm sàng chưa duyệt bảng liều.**

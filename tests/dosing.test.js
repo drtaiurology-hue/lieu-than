@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickTier, recommend, conflicting, searchDrugs, doseWeight, doseMg } from '../js/dosing.js';
+import { pickTier, recommend, conflicting, dialysisDose, dialysisConflict, elsewhere, searchDrugs, doseWeight, doseMg } from '../js/dosing.js';
 const tiers = [{ from: 50, dose: 'A' }, { from: 20, dose: 'B' }, { from: 0, dose: 'C' }];
 const open = [{ from: 50, open: true, dose: 'A' }, { from: 0, dose: 'B' }];
 const drug = { id: 'x', name: 'Levofloxacin', aliases: ['Tavanic'], metric: 'crcl', regimens: [{ id: 'r', name: 'r', usual: 'A', tiers }] };
@@ -20,9 +20,10 @@ test('metric named by the label drives the tier', () => {
   assert.equal(recommend(drug, drug.regimens[0], R, {}).tier.dose, 'B');
   assert.equal(recommend({ ...drug, metric: 'egfr' }, drug.regimens[0], R, {}).tier.dose, 'A');
 });
-test('dialysis withholds the dose; AKI, pregnancy, and muscle mass warn', () => {
-  const d = recommend(drug, drug.regimens[0], R, { dialysis: true });
+test('dialysis leaves the clearance tiers; AKI, pregnancy, and muscle mass warn', () => {
+  const d = recommend(drug, drug.regimens[0], R, { dialysis: true, aki: true, pregnancy: true, muscle: true });
   assert.equal(d.tier, null); assert.equal(d.withheld, 'dialysis');
+  assert.deepEqual(d.warnings, ['pregnancy']);       // liều lọc máu không dựa vào creatinin
   const a = recommend(drug, drug.regimens[0], R, { aki: true, pregnancy: true, muscle: true });
   assert.deepEqual(a.warnings, ['aki', 'pregnancy', 'muscle']); assert.ok(a.tier);
 });
@@ -50,8 +51,8 @@ test('milligram doses', () => {
   assert.deepEqual(doseMg({ mgPerKg: 1 }, 60, 50), { first: null, range: [60], per: 'lần' });
   assert.deepEqual(doseMg({ mgPerKg: [2.5, 5], per: 'ngày' }, 60, 50), { first: null, range: [150, 300], per: 'ngày' });
   assert.deepEqual(doseMg({ mgPerKg: 7.5, maxMg: 750 }, 120, 110), { first: null, range: [750], per: 'lần' });
-  assert.deepEqual(doseMg({ firstMgPerKg: 7.5, perCl: 0.075, maxMg: 750 }, 60, 40), { first: 450, range: [180], per: 'lần' });
-  assert.deepEqual(doseMg({ firstMgPerKg: 15 }, 60, 40), { first: 900, range: null, per: 'lần' });
+  assert.deepEqual(doseMg({ firstMgPerKg: 7.5, perCl: 0.075, maxMg: 750 }, 60, 40), { first: [450], range: [180], per: 'lần' });
+  assert.deepEqual(doseMg({ firstMgPerKg: 15 }, 60, 40), { first: [900], range: null, per: 'lần' });
 });
 test('Nebraska Medicine dose weights', () => {
   const w = (rule, kg) => doseWeight({ doseWeight: rule }, { ibw: 60, bmi: 24 }, kg);
@@ -70,4 +71,24 @@ test('a source that forbids the drug is reported when the other one gives a dose
   assert.equal(at([fda, nm], 0, 40), undefined);
   assert.equal(at([fda, nm], 1, 70), undefined);
   assert.equal(at([g('fda', 'reduce'), mixed], 0, 40), undefined);
+});
+test('dialysis dose: chosen source, then the other source, then the lowest tier', () => {
+  const g = (key, low, more) => ({ key, metric: 'crcl', regimens: [{ id: 'r', tiers: [{ from: 60, kind: 'usual', dose: 'U' }, { from: 0, ...low }], ...more }] });
+  const low = { kind: 'reduce', dose: 'L' }, avoid = { kind: 'avoid', dose: 'X' }, nodata = { kind: 'nodata', dose: 'N' }, hd = { hd: { kind: 'reduce', dose: 'H' } };
+  const ask = (a, b) => { const gs = [a, b].filter(Boolean); const d = dialysisDose(gs, a, a.regimens[0], 'hd'); return [d.how, d.tier?.dose ?? null, d.others.map(o => o.tier.dose).join()]; };
+  assert.deepEqual(ask(g('fda', low, hd), g('nm', low, { hd: { kind: 'reduce', dose: 'M' } })), ['stated', 'H', '']);
+  assert.deepEqual(ask(g('fda', low), g('nm', low, hd)), ['silent', null, 'H']);
+  assert.deepEqual(ask(g('fda', low), g('nm', low)), ['lowest', 'L', '']);
+  assert.deepEqual(ask(g('fda', low)), ['lowest', 'L', '']);
+  assert.deepEqual(ask(g('fda', avoid), g('nm', low, hd)), ['lowest', 'X', 'H']);
+  assert.deepEqual(ask(g('fda', nodata), g('nm', low)), ['silent', null, 'L']);
+  assert.deepEqual(ask(g('fda', low, { hd: nodata }), g('nm', low)), ['stated', 'N', 'L']);
+  assert.deepEqual(ask(g('fda', nodata), g('nm', avoid)), ['silent', null, '']);
+  assert.deepEqual(ask(g('fda', low, { hd: { kind: 'level', dose: 'T' } }), g('nm', low, hd)), ['stated', 'T', 'H']);
+  assert.deepEqual(ask(g('fda', low), g('nm', low, { hd: { kind: 'reduce', dose: 'H', derived: true } })), ['lowest', 'L', '']);   // không lấy liều suy ra của nguồn kia
+  const both = [g('fda', avoid), g('nm', low, hd)];
+  assert.equal(dialysisConflict(both, both[1], both[1].regimens[0].hd, 'hd').key, 'fda');
+  assert.equal(dialysisConflict(both, both[0], avoid, 'hd'), null);
+  assert.deepEqual(elsewhere(both, both[0], avoid, { crcl: 10 }).map(o => o.tier.dose), ['L']);
+  assert.deepEqual(elsewhere(both, both[1], low, { crcl: 10 }), []);
 });

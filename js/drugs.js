@@ -6,6 +6,8 @@ import { ANTIVIRALS } from './data/antivirals.js';
 import { ANTITHROMBOTICS, CARDIOVASCULAR, NEUROLOGY, UROLOGY, METABOLIC, OTHERS } from './data/others.js';
 import { NEBRASKA, NEBRASKA_ONLY } from './data/nebraska.js';
 import { NEBRASKA_QUOTES } from './data/nebraska-quotes.js';
+import { FDA_DIALYSIS, NM_DIALYSIS } from './data/dialysis.js';
+import { DIALYSIS_QUOTES } from './data/dialysis-quotes.js';
 
 // Ghi tên và ngày duyệt sau khi dược sĩ lâm sàng đã so toàn bộ bảng với nhãn thuốc, ví dụ "DS. A, 01/01/2027".
 export const REVIEWED_BY = null;
@@ -45,11 +47,16 @@ const nebraska = (id, data) => {
     },
   };
 };
+// Gắn liều khi lọc máu vào từng phác đồ. Giá trị là hàm khi liều dựa trên bậc ClCr thấp nhất.
+const withDialysis = (guide, map = {}) => ({ ...guide, regimens: guide.regimens.map(r => {
+  const own = { ...map['*'], ...map[r.id] };
+  return { ...r, ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, typeof v === 'function' ? v(r.tiers.at(-1)) : v])) };
+}) });
 // guides: các nguồn liều của một thuốc, nhãn FDA đứng trước.
 const complete = (d, group) => {
   const { id, name, aliases, nm, ...fda } = d;
   const own = nm ?? NEBRASKA[id];
-  return { id, name, aliases, group, guides: [!nm && { key: 'fda', ...fda }, own && nebraska(id, own)].filter(Boolean) };
+  return { id, name, aliases, group, guides: [!nm && withDialysis({ key: 'fda', ...fda, dialysisQuote: DIALYSIS_QUOTES[id] }, FDA_DIALYSIS[id]), own && withDialysis(nebraska(id, own), NM_DIALYSIS[id])].filter(Boolean) };
 };
 export const GROUPS = BASE.map(g => ({ name: g.name, drugs: [...g.drugs, ...(NEBRASKA_ONLY[g.name] ?? [])].map(d => complete(d, g.name)) }));
 export const DRUGS = GROUPS.flatMap(g => g.drugs);
