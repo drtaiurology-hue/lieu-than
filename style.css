@@ -71,6 +71,10 @@ input[aria-invalid=true] { border-color: var(--red); }
 .chips span { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 15px; border: 1.5px solid var(--line); border-radius: 22px; }
 .chips input:checked + span { background: var(--amber); border-color: var(--amber); font-weight: 600; }
 .chips input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+.extra { margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--line); }
+.extra .field { margin-bottom: 10px; }
+.extra .note { margin-bottom: 6px; }
+#flow-note:empty { display: none; }
 .reset { background: none; border: 0; min-height: 44px; padding: 0; color: var(--teal); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 
 #drug-list {

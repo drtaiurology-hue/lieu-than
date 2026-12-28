@@ -91,6 +91,55 @@
         <label id="pregnancy-chip" hidden><input type="checkbox" id="pregnancy" name="pregnancy"><span>Thai kỳ</span></label>
         <label><input type="checkbox" id="muscle" name="muscle"><span>Khối cơ bất thường</span></label>
       </div>
+
+      <div class="extra" id="panel-dialysis" hidden>
+        <div class="field">
+          <label for="rrt">Kiểu lọc máu</label>
+          <select id="rrt" name="rrt">
+            <option value="hd">Thận nhân tạo ngắt quãng (HD)</option>
+            <option value="pd">Lọc màng bụng (PD)</option>
+            <option value="crrt">Lọc máu liên tục (CRRT)</option>
+            <option value="pirrt">Lọc máu kéo dài (PIRRT, SLED)</option>
+          </select>
+        </div>
+        <div class="field" id="field-flow" hidden>
+          <label for="flow">Lưu lượng dịch lọc</label>
+          <select id="flow" name="flow">
+            <option value="0">1 L/giờ</option>
+            <option value="1" selected>2 L/giờ</option>
+            <option value="2">3 đến 4 L/giờ</option>
+          </select>
+          <p class="note" id="flow-note"></p>
+        </div>
+      </div>
+
+      <div class="extra grid" id="panel-aki" hidden>
+        <div class="field">
+          <label for="scrPrev">Creatinin lần trước</label>
+          <input id="scrPrev" type="text" inputmode="decimal" maxlength="7" aria-describedby="scrPrev-error">
+          <p class="error" id="scrPrev-error"></p>
+        </div>
+        <div class="field">
+          <label for="hours">Cách nhau (giờ)</label>
+          <input id="hours" type="text" inputmode="numeric" maxlength="3" aria-describedby="hours-error">
+          <p class="error" id="hours-error"></p>
+        </div>
+        <p class="note wide">Nhập hai ô này để ứng dụng tính thanh thải động học theo Chen (JASN 2013). Cùng đơn vị với creatinin ở trên. Để trống thì vẫn dùng creatinin hiện tại.</p>
+      </div>
+
+      <div class="extra grid" id="panel-muscle" hidden>
+        <div class="field">
+          <label for="cys">Cystatin C (mg/L)</label>
+          <input id="cys" type="text" inputmode="decimal" maxlength="5" aria-describedby="cys-error">
+          <p class="error" id="cys-error"></p>
+        </div>
+        <div class="field">
+          <label for="measured">ClCr đo 24 giờ (mL/phút)</label>
+          <input id="measured" type="text" inputmode="decimal" maxlength="6" aria-describedby="measured-error">
+          <p class="error" id="measured-error"></p>
+        </div>
+        <p class="note wide">Có thanh thải đo từ nước tiểu 24 giờ thì ứng dụng dùng số đó. Nếu không, cystatin C cho eGFR theo CKD-EPI 2012, ít phụ thuộc khối cơ.</p>
+      </div>
     </fieldset>
     <button type="reset" class="reset">Xóa để nhập người bệnh mới</button>
   </form>

@@ -73,8 +73,25 @@ Yêu cầu của người dùng: tình huống đặc biệt phải ra liều ng
 - Khi bậc đang chọn là "không dùng" hoặc không có dữ liệu (không lọc máu), ứng dụng hiện thêm liều của nguồn còn lại ở mức đó.
 - AKI, thai kỳ, khối cơ bất thường: liều hiện trước, lưu ý nằm dưới liều. Khi lọc máu bỏ hai lưu ý về creatinin.
 
-Không nguồn nào có liều, ứng dụng ghi "Chưa có liều được công bố" (danh sách được khóa trong `tests/drugs.test.js`):
-- HD và PD: plazomicin, dabigatran, memantin, pramipexol, allopurinol dự phòng sỏi, sulfadiazin, dapson, letermovir, maribavir, doravirin, Juluca.
-- Chỉ PD: ceftolozan/tazobactam, imipenem/relebactam, telavancin, peramivir, adefovir, tenofovir disoproxil, stavudin, nevirapin, pyrazinamid.
+Không nguồn nào có liều, ứng dụng ghi "Chưa có liều được công bố". Danh sách này nay rỗng: `tests/drugs.test.js` khóa ở mức không còn chỗ trống nào.
 
-Chưa có: liều khi lọc máu liên tục (CRRT).
+## Đủ bốn kiểu lọc máu và các tình huống đặc biệt (28/12/2026)
+
+Yêu cầu của người dùng: cập nhật hết cho các trường hợp đặc biệt.
+
+**Chọn kiểu lọc máu.** Bật "Lọc máu" thì chọn một trong bốn: thận nhân tạo (HD), lọc màng bụng (PD), lọc liên tục (CRRT), lọc kéo dài (PIRRT, SLED). Trước đây HD và PD hiện cùng lúc; nay mỗi lần một kiểu để không nhầm liều. CRRT có thêm ô lưu lượng dịch lọc 1, 2 hoặc 3 đến 4 L/giờ (mặc định 2 L/giờ), kèm dòng quy đổi mL/kg/giờ.
+
+**Thứ tự lấy liều CRRT và PIRRT** (`rrtDose` trong `js/dosing.js`, dữ liệu trong `js/data/rrt.js`):
+1. Bảng đã công bố: Nebraska Medicine CRRT/PIRRT 1/2023 cho 30 thuốc; Pistolesi 2019 cho cefotetan, cefuroxim, cefotaxim, ciprofloxacin tiêm, itraconazol; Li 2020 cho peramivir; Chaijamorn 2021 và 2023 cho levetiracetam, lacosamid; Aszkiełowicz 2023 cho enoxaparin dự phòng. Liều hiện theo đúng lưu lượng đang chọn, kèm liều nạp và liều khi máy ngừng chạy.
+2. Thuốc trong danh sách không cần chỉnh liều của hai tài liệu trên: dùng liều thường.
+3. Thuốc mà liều thận nhân tạo là "không dùng": cũng không dùng khi lọc liên tục.
+4. Chưa có nghiên cứu riêng: ước tính thanh thải của màng lọc bằng tỉ lệ thuốc tự do nhân lưu lượng dịch lọc (Pistolesi 2019), coi như thận không còn chức năng, rồi tra bậc liều của nguồn ở mức thanh thải đó. Tỉ lệ gắn protein lấy từ nhãn FDA, lưu trong `FREE`.
+5. Còn lại: lấy liều thận nhân tạo làm liều khởi đầu, nói rõ là suy ra.
+
+**Creatinin chưa ổn định.** Thêm hai ô: creatinin lần trước và số giờ cách nhau. Ứng dụng tính theo Chen 2013: lấy creatinin trung bình rồi nhân hệ số 1 − 24·ΔSCr/(Δt·1,5), chặn trong khoảng 0 đến 3. Hệ số áp cho mọi cách tính (ClCr, eGFR, mL/phút/kg) nên liều của mọi nhãn đều đổi theo. Bảng giá trị thêm dòng "Nếu chỉ tính theo creatinin hiện tại" để so sánh.
+
+**Khối cơ bất thường.** Thêm hai ô: cystatin C và thanh thải creatinin đo từ nước tiểu 24 giờ. Có số đo thì dùng thẳng số đo; không thì nhân các ước tính với tỉ số eGFR cystatin C (CKD-EPI 2012) trên eGFR creatinin.
+
+**Thai kỳ.** Mỗi thuốc một câu trả lời trong `js/data/pregnancy.js`: dùng được, chỉ dùng khi lợi ích vượt nguy cơ, hoặc tránh dùng, kèm lý do rút từ mục 8.1 nhãn FDA và liên kết nhãn. Sulfonamid và nitrofurantoin theo ACOG 717; artemisinin theo phân tích gộp Lancet 2023. Kèm câu chung: mức lọc cầu thận tăng 40 đến 50% trong thai kỳ nên công thức ước tính chưa được thẩm định, phần lớn thuốc không giảm liều nếu chức năng thận bình thường.
+
+**Chỗ trống đã lấp.** Telavancin thận nhân tạo sửa từ 10 mg/kg sau mỗi buổi lọc thành 5 mg/kg mỗi 48 giờ (Gharibian 2022). Thêm liều cho plazomicin, dabigatran (không dùng, Chan 2015), memantin, pramipexol, allopurinol sỏi, sulfadiazin, dapson, letermovir, maribavir, doravirin, Juluca, và phần lọc màng bụng của ceftolozan, imipenem/relebactam, peramivir, adefovir, tenofovir, stavudin, nevirapin, pyrazinamid.

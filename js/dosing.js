@@ -1,4 +1,5 @@
 // Chọn bậc liều theo nhãn thuốc.
+import { CRRT, PIRRT, NO_ADJUST, NO_ADJUST_NOTE, FREE, FREE_NOTE, FLOW_ML, FLOW_NAME } from './data/rrt.js';
 
 export const roundTo = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
 export const round1 = n => roundTo(n, 1);
@@ -37,7 +38,7 @@ export function dialysisDose(guides, guide, regimen, k) {
   const own = regimen[k];
   const low = regimen.tiers.at(-1);
   const rest = otherRegimens(guides, guide);
-  const stated = rest.map(o => ({ ...o, tier: o.regimen[k] })).filter(o => gives(o.tier) && !o.tier.derived && !o.tier.from);
+  const stated = rest.map(o => ({ ...o, tier: o.regimen[k] })).filter(o => gives(o.tier));
   const lowest = () => rest.map(o => ({ ...o, tier: o.regimen.tiers.at(-1), lowest: true })).filter(o => gives(o.tier));
   if (own) return { how: 'stated', tier: own, others: gives(own) ? [] : own.kind === 'nodata' && !stated.length ? lowest() : stated };
   if (low.kind === 'avoid') return { how: 'lowest', tier: low, others: stated };
@@ -45,6 +46,38 @@ export function dialysisDose(guides, guide, regimen, k) {
   if (gives(low)) return { how: 'lowest', tier: low, others: [] };
   return { how: 'silent', tier: null, others: lowest() };
 }
+/* ---------- Lọc máu liên tục (CRRT) và kéo dài (PIRRT) ---------- */
+// Đổi thanh thải tuyệt đối (mL/phút) sang thang đo của nguồn đang chọn.
+export function rrtValue(metric, cl, r, weight) {
+  if (metric === 'crclKg') return cl / weight;
+  if (metric === 'egfrBsa') return cl;
+  if (metric === 'crclBsa' || metric === 'egfr') return (cl * 1.73) / r.bsa;
+  return cl;
+}
+
+// Liều khi CRRT hoặc PIRRT. mode: 'crrt' hoặc 'pirrt'. flow: 0, 1, 2 cho 1, 2, 3 đến 4 L/giờ.
+// Thứ tự: liều đã công bố, thuốc không cần chỉnh, thuốc không được dùng, suy theo thanh thải của màng lọc, cuối cùng là liều thận nhân tạo.
+export function rrtDose({ id, guides }, guide, regimen, mode, flow, r, weight) {
+  const data = (mode === 'crrt' ? CRRT : PIRRT)[id];
+  if (data) return { how: 'published', mode, flow, ...data };
+  if (NO_ADJUST[id]) return { how: 'noadjust', from: NO_ADJUST[id], note: NO_ADJUST_NOTE[id], tier: { kind: 'usual', dose: regimen.usual } };
+
+  const hd = dialysisDose(guides, guide, regimen, 'hd');
+  const hdTier = hd.tier ?? hd.others[0]?.tier ?? null;
+  if (hdTier?.kind === 'avoid') return { how: 'avoid', tier: hdTier };
+
+  const free = FREE[id];
+  if (mode === 'crrt' && free) {
+    const cl = free * FLOW_ML[flow];
+    const value = rrtValue(guide.metric, cl, r, weight);
+    const tier = pickTier(regimen.tiers, value, digitsOf(guide.metric));
+    if (gives(tier)) return { how: 'derived', tier, cl, free, value, note: FREE_NOTE[id] };
+  }
+  if (hdTier && gives(hdTier)) return { how: 'fromHd', tier: hdTier, lowest: hd.how === 'lowest' };
+  return { how: 'none', tier: hdTier ?? regimen.tiers.at(-1) };
+}
+export const flowName = flow => FLOW_NAME[flow];
+
 // Nguồn còn lại ghi "không dùng" khi lọc máu ở mọi chỉ định trong khi nguồn đang chọn cho liều.
 export const dialysisConflict = (guides, guide, tier, k) => (gives(tier)
   && guides.find(g => g !== guide && g.regimens.every(x => (x[k] ?? x.tiers.at(-1)).kind === 'avoid'))) || null;

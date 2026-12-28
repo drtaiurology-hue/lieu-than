@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickTier, recommend, conflicting, dialysisDose, dialysisConflict, elsewhere, searchDrugs, doseWeight, doseMg } from '../js/dosing.js';
+import { DRUGS } from '../js/drugs.js';
+import { pickTier, recommend, conflicting, dialysisDose, dialysisConflict, elsewhere, searchDrugs, doseWeight, doseMg, rrtDose, rrtValue, flowName } from '../js/dosing.js';
 const tiers = [{ from: 50, dose: 'A' }, { from: 20, dose: 'B' }, { from: 0, dose: 'C' }];
 const open = [{ from: 50, open: true, dose: 'A' }, { from: 0, dose: 'B' }];
 const drug = { id: 'x', name: 'Levofloxacin', aliases: ['Tavanic'], metric: 'crcl', regimens: [{ id: 'r', name: 'r', usual: 'A', tiers }] };
@@ -85,10 +86,53 @@ test('dialysis dose: chosen source, then the other source, then the lowest tier'
   assert.deepEqual(ask(g('fda', low, { hd: nodata }), g('nm', low)), ['stated', 'N', 'L']);
   assert.deepEqual(ask(g('fda', nodata), g('nm', avoid)), ['silent', null, '']);
   assert.deepEqual(ask(g('fda', low, { hd: { kind: 'level', dose: 'T' } }), g('nm', low, hd)), ['stated', 'T', 'H']);
-  assert.deepEqual(ask(g('fda', low), g('nm', low, { hd: { kind: 'reduce', dose: 'H', derived: true } })), ['lowest', 'L', '']);   // không lấy liều suy ra của nguồn kia
+  assert.deepEqual(ask(g('fda', low), g('nm', low, { hd: { kind: 'reduce', dose: 'H', derived: true } })), ['silent', null, 'H']);   // liều suy ra của nguồn kia vẫn được nêu, kèm lý do
   const both = [g('fda', avoid), g('nm', low, hd)];
   assert.equal(dialysisConflict(both, both[1], both[1].regimens[0].hd, 'hd').key, 'fda');
   assert.equal(dialysisConflict(both, both[0], avoid, 'hd'), null);
   assert.deepEqual(elsewhere(both, both[0], avoid, { crcl: 10 }).map(o => o.tier.dose), ['L']);
   assert.deepEqual(elsewhere(both, both[1], low, { crcl: 10 }), []);
+});
+
+/* ---------- Lọc máu liên tục và kéo dài ---------- */
+test('CRRT and PIRRT dose: published table, no adjustment, do not use, filter clearance, then the dialysis dose', () => {
+  const r = { bsa: 1.7, crcl: 0 };
+  const drug = id => ({ id, guides: [{ key: 'nm', metric: 'crcl', regimens: [{ id: 'std', usual: 'U', tiers: [{ from: 0, kind: 'reduce', dose: 'L' }] }] }] });
+  const ask = (id, mode, flow = 1, g) => {
+    const d = g ?? drug(id);
+    return rrtDose(d, d.guides[0], d.guides[0].regimens[0], mode, flow, r, 60);
+  };
+  // Bảng đã công bố, theo đúng lưu lượng dịch lọc
+  assert.equal(ask('meropenem', 'crrt', 0).items[1].doses[0].dose, '2 g mỗi 12 giờ');
+  assert.equal(ask('meropenem', 'crrt', 1).items[1].doses[1].dose, '2 g mỗi 8 giờ');
+  assert.equal(ask('meropenem', 'pirrt').how, 'published');
+  // Thuốc không cần chỉnh liều: dùng liều thường
+  assert.deepEqual([ask('linezolid', 'crrt').how, ask('linezolid', 'crrt').tier.dose], ['noadjust', 'U']);
+  assert.equal(ask('linezolid', 'pirrt').how, 'noadjust');
+  // Thuốc không dùng được khi lọc máu thì cũng không dùng khi CRRT
+  const avoid = { id: 'x', guides: [{ key: 'fda', metric: 'crcl', regimens: [{ id: 'std', usual: 'U', tiers: [{ from: 0, kind: 'avoid', dose: 'Không dùng' }] }] }] };
+  assert.deepEqual([ask('x', 'crrt', 1, avoid).how, ask('x', 'crrt', 1, avoid).tier.dose], ['avoid', 'Không dùng']);
+  // Chưa có nghiên cứu: suy theo tỉ lệ thuốc tự do nhân lưu lượng dịch lọc
+  const gaba = DRUGS.find(d => d.id === 'gabapentin');
+  const der = rrtDose(gaba, gaba.guides[0], gaba.guides[0].regimens[0], 'crrt', 1, r, 60);
+  assert.equal(der.how, 'derived');
+  assert.ok(Math.abs(der.cl - 0.97 * (2000 / 60)) < 0.01, der.cl);
+  assert.equal(der.tier.dose, pickTier(gaba.guides[0].regimens[0].tiers, der.cl).dose);
+  // PIRRT của thuốc chưa có bảng: lấy liều thận nhân tạo làm liều khởi đầu
+  assert.equal(rrtDose(gaba, gaba.guides[0], gaba.guides[0].regimens[0], 'pirrt', 1, r, 60).how, 'fromHd');
+  // Không có bảng riêng và không có tỉ lệ thuốc tự do: lấy liều ở bậc thấp nhất của nguồn làm liều khởi đầu
+  assert.deepEqual([ask('zzz', 'crrt').how, ask('zzz', 'crrt').tier.dose, ask('zzz', 'crrt').lowest], ['fromHd', 'L', true]);
+  // Nguồn ghi không có dữ liệu ở mọi mức: nói thẳng là chưa có liều
+  const none = { id: 'y', guides: [{ key: 'nm', metric: 'crcl', regimens: [{ id: 'std', usual: 'U', tiers: [{ from: 0, kind: 'nodata', dose: 'Không có dữ liệu' }] }] }] };
+  assert.equal(ask('y', 'crrt', 1, none).how, 'none');
+});
+
+test('filter clearance is converted to the scale the source uses', () => {
+  const r = { bsa: 2 };
+  assert.equal(rrtValue('crcl', 30, r, 60), 30);
+  assert.equal(rrtValue('egfrBsa', 30, r, 60), 30);
+  assert.equal(rrtValue('crclKg', 30, r, 60), 0.5);
+  assert.equal(rrtValue('egfr', 30, r, 60), (30 * 1.73) / 2);
+  assert.equal(rrtValue('crclBsa', 30, r, 60), (30 * 1.73) / 2);
+  assert.deepEqual([0, 1, 2].map(flowName), ['1 L/giờ', '2 L/giờ', '3 đến 4 L/giờ']);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNumber, validate, renal } from '../js/calc.js';
+import { parseNumber, validate, renal, kinetic, egfrCystatin } from '../js/calc.js';
 const near = (a, b, d = 0.05) => assert.ok(Math.abs(a - b) <= d, `${a} != ${b}`);
 const raw = o => ({ sex: 'M', age: '68', weight: '60', height: '165', scr: '150', unit: 'umol', ...o });
 const run = o => { const v = validate(raw(o)); assert.deepEqual(v.errors, {}); return renal(v.values); };
@@ -70,4 +70,61 @@ test('Nebraska Medicine weight rule and per-kg clearance', () => {
   assert.ok(Math.abs(at(75).crclNm - (80 * 66.016) / 72) < 1e-9);
   assert.ok(Math.abs(at(100).crclNm - (80 * (66.016 + 0.4 * 33.984)) / 72) < 1e-9);
   assert.ok(Math.abs(at(100).crclKg - 80 / 72) < 1e-9);
+});
+
+/* ---------- Tình huống đặc biệt ---------- */
+test('kinetic clearance when creatinine is still moving (Chen 2013)', () => {
+  // Creatinin tăng 0,5 mg/dL trong 12 giờ: hệ số 1 - (24 x 0,5) / (12 x 1,5) = 0,333
+  const { factor, meanScr } = kinetic(2, 1.5, 12);
+  near(factor, 1 / 3, 0.005);
+  near(meanScr, 1.75, 0.001);
+  // Creatinin ổn định: hệ số bằng 1, không đổi kết quả
+  assert.equal(kinetic(2, 2, 12).factor, 1);
+  // Creatinin giảm: hệ số trên 1
+  assert.ok(kinetic(1.5, 2, 12).factor > 1);
+  // Tăng nhanh hơn mức thận ngừng lọc hoàn toàn: chặn ở 0
+  assert.equal(kinetic(4, 1, 12).factor, 0);
+
+  const r = run({ scr: '2', unit: 'mgdl', scrPrev: '1,5', hours: '12' });
+  assert.equal(r.estimate.kind, 'kinetic');
+  near(r.estimate.meanScr, 1.75, 0.001);
+  near(r.crcl, (((140 - 68) * 60) / (72 * 1.75)) * (1 / 3), 0.05);
+  near(r.base.crcl, ((140 - 68) * 60) / (72 * 2), 0.05);          // dòng so sánh vẫn theo creatinin hiện tại
+  assert.ok(r.egfr < r.base.egfr && r.crclKg < r.base.crclKg);
+  // Đổi đơn vị creatinin cũng đổi đơn vị của ô lần trước
+  const umol = run({ scr: String(2 * 88.4).replace('.', ','), scrPrev: String(1.5 * 88.4).replace('.', ','), hours: '12' });
+  near(umol.crcl, r.crcl, 0.05);
+});
+
+test('cystatin C replaces creatinine when muscle mass is unusual', () => {
+  // CKD-EPI 2012 cystatin C: nam 68 tuổi, cystatin 2 mg/L
+  near(egfrCystatin(2, 68, true), 133 * (2 / 0.8) ** -1.328 * 0.996 ** 68, 0.05);
+  near(egfrCystatin(2, 68, false), egfrCystatin(2, 68, true) * 0.932, 0.01);
+  const r = run({ cys: '2' });
+  assert.equal(r.estimate.kind, 'cystatin');
+  near(r.estimate.egfrCys, egfrCystatin(2, 68, true), 0.05);
+  near(r.estimate.factor, r.estimate.egfrCys / r.base.egfr, 0.001);
+  near(r.crcl, r.base.crcl * r.estimate.factor, 0.05);
+});
+
+test('measured 24-hour clearance replaces every estimate', () => {
+  const r = run({ cys: '2', measured: '12' });
+  assert.equal(r.estimate.kind, 'measured');                       // số đo thắng cystatin C
+  for (const k of ['crcl', 'crclActual', 'crclIdeal', 'crclNm', 'egfrBsa']) near(r[k], 12, 0.001);
+  near(r.crclKg, 12 / 60, 0.001);
+  near(r.crclBsa, (12 * 1.73) / r.bsa, 0.001);
+  near(r.egfr, (12 * 1.73) / r.bsa, 0.001);
+});
+
+test('extra fields are optional, checked, and paired', () => {
+  assert.equal(validate(raw({})).values.estimate, undefined);
+  assert.equal(renal(validate(raw({})).values).estimate, null);
+  assert.deepEqual(validate(raw({ cys: 'x' })).errors, { cys: 'Nhập một số.' });
+  assert.match(validate(raw({ cys: '20' })).errors.cys, /0,3 đến 8/);
+  assert.match(validate(raw({ measured: '500' })).errors.measured, /1 đến 200/);
+  assert.match(validate(raw({ hours: '0' })).errors.hours, /1 đến 168/);
+  assert.ok(validate(raw({ scrPrev: '120' })).errors.hours);       // thiếu số giờ
+  assert.ok(validate(raw({ hours: '12' })).errors.scrPrev);        // thiếu creatinin lần trước
+  assert.deepEqual(validate(raw({ scrPrev: '120', hours: '12' })).errors, {});
+  assert.match(validate({ ...raw({ scrPrev: '0,5' }), unit: 'umol' }).errors.scrPrev, /20 đến 2500/);
 });

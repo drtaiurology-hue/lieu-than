@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DRUGS, GROUPS } from '../js/drugs.js';
 import { readFileSync, readdirSync } from 'node:fs';
-import { pickTier, digitsOf, exceedsLimit, dialysisDose, gives } from '../js/dosing.js';
+import { pickTier, digitsOf, exceedsLimit, dialysisDose, gives, rrtDose } from '../js/dosing.js';
 import { FDA_DIALYSIS, NM_DIALYSIS } from '../js/data/dialysis.js';
+import { CRRT, PIRRT, NO_ADJUST, FREE, FLOW_ML } from '../js/data/rrt.js';
+import { PREGNANCY } from '../js/data/pregnancy.js';
 
 
 // Mỗi nguồn được kiểm riêng: gộp tên thuốc với dữ liệu của nguồn đó.
@@ -176,11 +178,7 @@ test('dialysis: every choice ends in a dose, a clear "do not use", or a known ga
     if (gives(tier) || others.length || tier?.kind === 'avoid') return;
     gaps.add(`${d.id}/${r.id}.${k}`);
   });
-  const both = ['plazomicin/cuti', 'dabigatran/af', 'dabigatran/vte', 'dabigatran/hip', 'memantine/ad', 'pramipexole/pd', 'allopurinol/stone', 'sulfadiazine/std', 'dapsone/std',
-    'letermovir/po', 'letermovir/iv', 'maribavir/std', 'doravirine/std', 'juluca/std'].flatMap(x => [`${x}.hd`, `${x}.pd`]);
-  const pdOnly = ['ceftolozane/cuti', 'ceftolozane/uti', 'ceftolozane/hap', 'imirel/std', 'telavancin/std', 'peramivir/flu', 'peramivir/one', 'peramivir/severe', 'adefovir/hbv', 'tenofovir/std',
-    'stavudine/w60', 'stavudine/u60', 'nevirapine/std', 'pyrazinamide/std'].map(x => `${x}.pd`);
-  assert.deepEqual([...gaps].sort(), [...both, ...pdOnly].sort());
+  assert.deepEqual([...gaps].sort(), []);    // mọi phác đồ đều có liều, hoặc ghi rõ không dùng
 });
 test('dialysis: drugs the sources rule out never show a dose of their own', () => {
   const at = (id, key, k, r) => { const d = DRUGS.find(x => x.id === id); const g = d.guides.find(x => x.key === key); return dialysisDose(d.guides, g, g.regimens.find(x => x.id === r) ?? g.regimens[0], k); };
@@ -218,4 +216,66 @@ test('no text sends the reader elsewhere for a dose', () => {
   for (const f of ['index.html', 'js/app.js', 'js/dosing.js', ...readdirSync(new URL('js/data/', root)).map(x => `js/data/${x}`)]) {
     assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /hội chẩn|tra nhãn|không đưa liều|hỏi dược sĩ/i, f);
   }
+});
+
+/* ---------- Thai kỳ ---------- */
+test('pregnancy: every drug has one answer with a working source', () => {
+  const ids = DRUGS.map(d => d.id);
+  assert.deepEqual(Object.keys(PREGNANCY).filter(id => !ids.includes(id)), []);
+  assert.deepEqual(ids.filter(id => !PREGNANCY[id]), []);
+  for (const [id, p] of Object.entries(PREGNANCY)) {
+    assert.ok(['ok', 'care', 'avoid'].includes(p.kind), `${id}: ${p.kind}`);
+    assert.ok(p.text.length > 60 && p.text.endsWith('.'), id);
+    assert.match(p.from.url, /^https:\/\/(dailymed\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|pmc\.ncbi\.nlm\.nih\.gov)\//, id);
+    assert.ok(p.from.title.length > 10, id);
+    assert.doesNotMatch(p.text, /hội chẩn|tra nhãn|hỏi dược sĩ|chưa có trong ứng dụng/i, id);
+  }
+  // Vài câu trả lời phải đúng hướng
+  const kind = id => PREGNANCY[id].kind;
+  for (const id of ['amoxicillin', 'cephalexin', 'azithromycin', 'acyclovir', 'enoxaparin', 'levetiracetam']) assert.equal(kind(id), 'ok', id);
+  for (const id of ['doxycycline', 'ribavirin', 'topiramate', 'lisinopril', 'ganciclovir', 'valganciclovir', 'fluconazole', 'telavancin', 'primaquine', 'dabigatran', 'genvoya']) assert.equal(kind(id), 'avoid', id);
+  for (const id of ['gentamicin', 'levofloxacin', 'vancomycin', 'tmpsmx', 'nitrofurantoin']) assert.equal(kind(id), 'care', id);
+});
+
+/* ---------- Lọc máu liên tục và kéo dài ---------- */
+test('CRRT and PIRRT tables: ids exist, three flow rates, every line has a dose', () => {
+  const ids = new Set(DRUGS.map(d => d.id));
+  for (const [id, data] of Object.entries(CRRT)) {
+    assert.ok(ids.has(id), id);
+    assert.ok(data.from?.url.startsWith('https://'), id);
+    for (const it of [...data.items, ...(data.cvvh ?? [])]) {
+      assert.equal(it.doses.length, 3, `${id}/${it.name}`);
+      for (const t of it.doses) assert.ok(t.dose?.length > 3, `${id}/${it.name}`);
+      if (it.load) assert.ok(it.load.dose.startsWith('Liều nạp'), `${id}/${it.name}`);
+    }
+  }
+  for (const [id, data] of Object.entries(PIRRT)) {
+    assert.ok(ids.has(id), id);
+    assert.ok(data.from?.url.startsWith('https://'), id);
+    for (const it of data.items) assert.ok(it.dose?.length > 3, `${id}/${it.name}`);
+  }
+  for (const [id, from] of Object.entries(NO_ADJUST)) {
+    assert.ok(ids.has(id), id);
+    assert.ok(from.url.startsWith('https://'), id);
+    assert.ok(!CRRT[id] && !PIRRT[id], `${id} vừa có bảng vừa ghi không cần chỉnh`);
+  }
+  for (const [id, f] of Object.entries(FREE)) {
+    assert.ok(ids.has(id), id);
+    assert.ok(f > 0 && f <= 1, `${id}: ${f}`);
+    assert.ok(!NO_ADJUST[id], `${id} đã ghi không cần chỉnh thì không cần suy ra`);
+  }
+  // Lưu lượng dịch lọc đổi ra mL/phút
+  assert.deepEqual(FLOW_ML.map(x => Math.round(x)), [17, 33, 50]);
+});
+
+test('CRRT and PIRRT: every drug ends in a dose, a clear "do not use", or says there is none', () => {
+  const r = { bsa: 1.7 };
+  const gaps = [];
+  for (const d of DRUGS) for (const g of d.guides) for (const r2 of g.regimens) for (const mode of ['crrt', 'pirrt']) {
+    const res = rrtDose(d, g, r2, mode, 1, r, 60);
+    const ok = res.how === 'published' ? res.items.every(it => (mode === 'crrt' ? it.doses[1].dose : it.dose).length > 3)
+      : ['noadjust', 'avoid', 'derived', 'fromHd'].includes(res.how);
+    if (!ok) gaps.push(`${d.id}/${r2.id}.${mode}:${res.how}`);
+  }
+  assert.deepEqual(gaps.sort(), []);
 });
