@@ -15,7 +15,8 @@ Mỗi tình huống đều ra liều hoặc ghi rõ "không dùng", không có c
   - *Lọc máu kéo dài (PIRRT, SLED)*: bảng riêng của Nebraska Medicine, kèm thời điểm cho thuốc so với buổi lọc.
   - Dữ liệu CRRT và PIRRT trong `js/data/rrt.js`.
 - **Creatinin chưa ổn định (AKI)**: nhập thêm creatinin lần trước và số giờ cách nhau, ứng dụng tính thanh thải động học theo Chen S. J Am Soc Nephrol 2013;24:877-88 (lấy creatinin trung bình rồi nhân hệ số động học, chặn ở 0 khi creatinin tăng nhanh hơn mức thận ngừng lọc hoàn toàn).
-- **Khối cơ bất thường**: nhập cystatin C (eGFR theo CKD-EPI 2012, Inker LA, et al. N Engl J Med 2012;367:20-9) hoặc thanh thải creatinin đo từ nước tiểu 24 giờ; số đo thay cho mọi ước tính.
+- **Khối cơ bất thường**: nhập cystatin C (eGFR theo CKD-EPI 2012, Inker LA, et al. N Engl J Med 2012;367:20-9) hoặc thanh thải creatinin đo từ nước tiểu 24 giờ.
+- Nhập nhiều ô cùng lúc thì thứ tự ưu tiên là: thanh thải đo được, rồi cystatin C, rồi hệ số động học; ứng dụng ghi rõ ô nào không được dùng. Khi đang lọc máu, liều không tính theo creatinin nên các ô này không làm đổi liều, và ứng dụng cũng nói vậy.
 - **Thai kỳ**: mỗi thuốc có một câu trả lời (dùng được, chỉ dùng khi lợi ích vượt nguy cơ, tránh dùng) kèm lý do và nguồn, trong `js/data/pregnancy.js`. Lấy từ mục 8.1 của nhãn FDA, riêng sulfonamid và nitrofurantoin theo ACOG Committee Opinion 717.
 
 Thuốc có ở cả hai nguồn (50 thuốc) thì chọn nguồn ở ô "Nguồn liều".
